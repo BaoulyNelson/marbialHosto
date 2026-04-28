@@ -1,0 +1,68 @@
+{% extends "accounts/base_auth.html" %}
+
+{% block titre %}Inscription — marbialHosto{% endblock %}
+{% block max_width %}540px{% endblock %}
+
+{% block auth_titre %}Créer un compte{% endblock %}
+{% block auth_sous_titre %}Rejoignez le système de gestion hospitalière{% endblock %}
+
+{% block extra_css %}
+  .auth-card { padding: 36px; }
+  .btn-inscription { background: var(--red); color: #fff; border: none; border-radius: 9px; padding: 11px; font-size: 0.92rem; font-weight: 600; width: 100%; cursor: pointer; transition: background 0.2s; margin-top: 8px; }
+  .btn-inscription:hover { background: var(--red-dark); }
+  .section-title { font-size: 0.78rem; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #fde8e8; }
+  .errorlist { color: #c0392b; font-size: 0.78rem; list-style: none; padding: 0; margin-top: 3px; }
+{% endblock %}
+
+{% block contenu %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="section-title"><i class="bi bi-person me-1"></i>Informations personnelles</div>
+    <div class="row g-2">
+      <div class="col-6">
+        <label class="form-label">{{ form.first_name.label }}</label>
+        {{ form.first_name }}{{ form.first_name.errors }}
+      </div>
+      <div class="col-6">
+        <label class="form-label">{{ form.last_name.label }}</label>
+        {{ form.last_name }}{{ form.last_name.errors }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.email.label }}</label>
+        {{ form.email }}{{ form.email.errors }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.telephone.label }}</label>
+        {{ form.telephone }}{{ form.telephone.errors }}
+      </div>
+    </div>
+
+    <div class="section-title"><i class="bi bi-shield me-1"></i>Identifiants & rôle</div>
+    <div class="row g-2">
+      <div class="col-12">
+        <label class="form-label">{{ form.username.label }}</label>
+        {{ form.username }}{{ form.username.errors }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.role.label }}</label>
+        {{ form.role }}{{ form.role.errors }}
+      </div>
+      <div class="col-6">
+        <label class="form-label">{{ form.password1.label }}</label>
+        {{ form.password1 }}{{ form.password1.errors }}
+      </div>
+      <div class="col-6">
+        <label class="form-label">{{ form.password2.label }}</label>
+        {{ form.password2 }}{{ form.password2.errors }}
+      </div>
+    </div>
+
+    <button type="submit" class="btn-inscription">
+      <i class="bi bi-person-plus me-2"></i>Créer mon compte
+    </button>
+  </form>
+{% endblock %}
+
+{% block lien_bas %}
+  Déjà un compte ? <a href="{% url 'accounts:connexion' %}">Se connecter</a>
+{% endblock %}

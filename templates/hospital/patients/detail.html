@@ -1,0 +1,154 @@
+{% extends 'base.html' %} {% block title %}Patient {{ patient }}{% endblock %}
+{% block page_title %}Dossier patient{% endblock %} {% block nav_patients %}active{% endblock %} {% block content %}
+<div class="page-header">
+  <h2>
+    <i class="bi bi-folder2-open me-2" style="color: var(--red)"></i>{{ patient}}
+  </h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'hospital:rdv_creer' %}" class="btn-rouge"
+      ><i class="bi bi-calendar-plus me-1"></i>Nouveau RDV</a
+    >
+    {% if user.is_admin_role or user.is_personnel_role or user.is_superuser %}
+    <a
+      href="{% url 'hospital:patient_modifier' patient.pk %}"
+      class="btn-rouge-outline"
+      ><i class="bi bi-pencil me-1"></i>Modifier</a
+    >
+    {% endif %}
+    <a href="{% url 'hospital:patient_liste' %}" class="btn-rouge-outline"
+      >Retour</a
+    >
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Infos générales -->
+  <div class="col-lg-4">
+    <div class="card-marbialHosto mb-3">
+      <div class="text-center mb-3">
+        <div
+          class="mx-auto"
+          style="
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #fef2f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--red);
+          "
+        >
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <h5 class="fw-bold mt-2 mb-0">
+          {{ patient.utilisateur.get_full_name|default:"Patient" }}
+        </h5>
+        <span style="font-size: 0.78rem; color: #7f8c8d"
+          >{{ patient.numero_dossier }}</span
+        >
+      </div>
+      <hr />
+      <div style="font-size: 0.84rem">
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Âge</span
+          ><strong>{{ patient.age }} ans</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Sexe</span
+          ><strong>{{ patient.get_sexe_display }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Naissance</span
+          ><strong>{{ patient.date_naissance|date:"d/m/Y" }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Groupe sanguin</span>
+          <strong style="color: var(--red)"
+            >{{ patient.groupe_sanguin|default:"Non renseigné" }}</strong
+          >
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Téléphone</span
+          ><strong>{{ patient.telephone|default:"—" }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color: #7f8c8d">Contact urgence</span>
+          <strong>{{ patient.contact_urgence_nom|default:"—" }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-marbialHosto">
+      <h6 class="fw-bold mb-3" style="color: var(--red)">
+        <i class="bi bi-exclamation-triangle me-1"></i>Informations médicales
+      </h6>
+      <div style="font-size: 0.83rem">
+        <p class="mb-1" style="color: #7f8c8d; font-weight: 600">Allergies</p>
+        <p>{{ patient.allergies|default:"Aucune allergie connue" }}</p>
+        <p class="mb-1 mt-2" style="color: #7f8c8d; font-weight: 600">
+          Antécédents
+        </p>
+        <p>{{ patient.antecedents|default:"Aucun antécédent renseigné" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historique RDV -->
+  <div class="col-lg-8">
+    <div class="card-marbialHosto">
+      <h6 class="fw-bold mb-3" style="color: var(--red)">
+        <i class="bi bi-calendar3 me-1"></i>Historique des rendez-vous
+      </h6>
+      {% if rdv %}
+      <div style="overflow-x: auto">
+        <table class="table-marbialHosto">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Médecin</th>
+              <th>Motif</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rdv %}
+            <tr>
+              <td>{{ r.date_heure|date:"d/m/Y H:i" }}</td>
+              <td>{{ r.medecin.nom_complet }}</td>
+              <td>{{ r.motif|truncatechars:40 }}</td>
+              <td>
+                <span class="badge-statut badge-{{ r.statut }}"
+                  >{{ r.get_statut_display }}</span
+                >
+              </td>
+              <td>
+                <a
+                  href="{% url 'hospital:rdv_detail' r.pk %}"
+                  style="color: var(--red)"
+                  ><i class="bi bi-eye"></i
+                ></a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p
+        style="
+          color: #7f8c8d;
+          font-size: 0.85rem;
+          text-align: center;
+          padding: 20px;
+        "
+      >
+        Aucun rendez-vous enregistré.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

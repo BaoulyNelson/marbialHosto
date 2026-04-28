@@ -1,0 +1,91 @@
+{% extends 'base.html' %} {% block title %}Mon profil{% endblock %} 
+{% block page_title %}Mon profil{% endblock %} {% block content %}
+<div class="page-header">
+  <h2>
+    <i class="bi bi-person-circle me-2" style="color: var(--red)"></i>Mon profil
+  </h2>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card-marbialHosto text-center">
+      <div
+        class="mx-auto mb-3"
+        style="
+          width: 90px;
+          height: 90px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, var(--red), #e74c3c);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 2rem;
+          color: #fff;
+          font-weight: 700;
+          overflow: hidden;
+        "
+      >
+        {% if user.avatar %}
+        <img
+          src="{{ user.avatar.url }}"
+          alt="Avatar"
+          style="width: 100%; height: 100%; object-fit: cover"
+        />
+        {% else %} {{ user.initiales }} {% endif %}
+      </div>
+      <h5 class="fw-bold mb-1">
+        {{ user.get_full_name|default:user.username }}
+      </h5>
+      <span
+        class="badge"
+        style="background: #fef2f2; color: var(--red); font-size: 0.78rem"
+        >{{ user.get_role_display }}</span
+      >
+      <div class="mt-3 text-start" style="font-size: 0.83rem; color: #7f8c8d">
+        <div class="mb-2">
+          <i class="bi bi-envelope me-2"></i>{{ user.email|default:'—' }}
+        </div>
+        <div class="mb-2">
+          <i class="bi bi-telephone me-2"></i>{{ user.telephone|default:'—' }}
+        </div>
+        <div>
+          <i class="bi bi-calendar me-2"></i>Membre depuis 
+          
+          {{ user.date_joined|date:"d/m/Y" }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-marbialHosto">
+      <h6 class="fw-bold mb-4" style="color: var(--red)">
+        <i class="bi bi-pencil me-2"></i>Modifier mes informations
+      </h6>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          {% for field in form %}
+          <div
+            class="col-md-{% if field.name == 'avatar' %}12{% else %}6{% endif %}"
+          >
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }} {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn-rouge">
+            <i class="bi bi-save me-1"></i>Enregistrer
+          </button>
+          <a href="{% url 'hospital:dashboard' %}" class="btn-rouge-outline"
+            >Annuler</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block nav_dashboard %}{% endblock %}

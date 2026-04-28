@@ -1,0 +1,40 @@
+{% extends "accounts/base_auth.html" %}
+
+{% block titre %}Connexion — marbialHosto{% endblock %}
+
+{% block auth_titre %}Connexion{% endblock %}
+{% block auth_sous_titre %}Entrez vos identifiants pour accéder au système{% endblock %}
+
+{% block extra_css %}
+  .btn-connexion { background: var(--red); color: #fff; border: none; border-radius: 9px; padding: 11px; font-size: 0.93rem; font-weight: 600; width: 100%; cursor: pointer; transition: background 0.2s; }
+  .btn-connexion:hover { background: var(--red-dark); }
+{% endblock %}
+
+{% block contenu %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">{{ form.username.label }}</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person"></i></span>
+        {{ form.username }}
+      </div>
+      {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="mb-4">
+      <label class="form-label">{{ form.password.label }}</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+        {{ form.password }}
+      </div>
+      {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+    </div>
+    <button type="submit" class="btn-connexion">
+      <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+    </button>
+  </form>
+{% endblock %}
+
+{% block lien_bas %}
+  Pas encore de compte ? <a href="{% url 'accounts:inscription' %}">Créer un compte</a>
+{% endblock %}

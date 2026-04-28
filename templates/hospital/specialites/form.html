@@ -1,0 +1,25 @@
+{% extends 'base.html' %} {% block title %}{{ titre }}{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %} {% block nav_specialites %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-mortarboard me-2" style="color:var(--red)"></i>{{ titre }}</h2>
+  <a href="{% url 'hospital:specialite_liste' %}" class="btn-rouge-outline">Retour</a>
+</div>
+
+<div class="card-marbialHosto">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label">{{ form.nom.label }} <span style="color:var(--red)">*</span></label>
+        {{ form.nom }}
+        {% if form.nom.errors %}<div class="text-danger small mt-1">{{ form.nom.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn-rouge"><i class="bi bi-save me-1"></i>Enregistrer</button>
+      <a href="{% url 'hospital:specialite_liste' %}" class="btn-rouge-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

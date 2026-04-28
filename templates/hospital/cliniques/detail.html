@@ -1,0 +1,80 @@
+{% extends 'base.html' %} {% block title %}{{ clinique.nom }}{% endblock %}
+{% block page_title %}{{ clinique.nom }}{% endblock %} {% block nav_cliniques %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-building me-2" style="color:var(--red)"></i>{{ clinique.nom }}</h2>
+  <a href="{% url 'hospital:clinique_liste' %}" class="btn-rouge-outline">Retour</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card-marbialHosto h-100">
+      <div class="section-title"><i class="bi bi-building me-1"></i>Informations</div>
+      <div style="font-size:.85rem;color:#7f8c8d">
+        <div class="mb-2"><i class="bi bi-geo-alt me-2"></i>{{ clinique.adresse|default:"—" }}</div>
+        <div class="mb-2"><i class="bi bi-telephone me-2"></i>{{ clinique.telephone|default:"—" }}</div>
+        <div class="mb-2"><i class="bi bi-envelope me-2"></i>{{ clinique.email|default:"—" }}</div>
+        <div><i class="bi bi-calendar me-2"></i>Créée le {{ clinique.date_creation|date:"d/m/Y" }}</div>
+      </div>
+      {% if user.is_admin_role or user.is_superuser %}
+      <div class="mt-4 d-flex gap-2">
+        <a href="{% url 'hospital:clinique_modifier' clinique.pk %}" class="btn-rouge" style="font-size:.83rem;padding:7px 16px"><i class="bi bi-pencil me-1"></i>Modifier</a>
+        <a href="{% url 'hospital:clinique_supprimer' clinique.pk %}" class="btn-rouge-outline" style="font-size:.83rem;padding:7px 16px"><i class="bi bi-archive me-1"></i>Archiver</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card-marbialHosto mb-3">
+      <div class="section-title"><i class="bi bi-hospital me-1"></i>Médecins ({{ medecins.count }})</div>
+      {% if medecins %}
+      <div style="overflow-x:auto">
+        <table class="table-marbialHosto">
+          <thead><tr><th>Nom</th><th>Spécialité</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for m in medecins %}
+            <tr>
+              <td><a href="{% url 'hospital:medecin_detail' m.pk %}" style="color:var(--red);font-weight:600">{{ m.nom_complet }}</a></td>
+              <td>{{ m.specialite|default:"—" }}</td>
+              <td>
+                {% if m.disponible %}
+                  <span style="background:#d1e7dd;color:#0a3622;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700">Disponible</span>
+                {% else %}
+                  <span style="background:#f8d7da;color:#58151c;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700">Indisponible</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p style="color:#7f8c8d;font-size:.84rem">Aucun médecin dans cette clinique.</p>
+      {% endif %}
+    </div>
+
+    <div class="card-marbialHosto">
+      <div class="section-title"><i class="bi bi-person-badge me-1"></i>Personnel ({{ personnel.count }})</div>
+      {% if personnel %}
+      <div style="overflow-x:auto">
+        <table class="table-marbialHosto">
+          <thead><tr><th>Nom</th><th>Poste</th><th>Matricule</th></tr></thead>
+          <tbody>
+            {% for p in personnel %}
+            <tr>
+              <td style="font-weight:600">{{ p.utilisateur.get_full_name|default:"—" }}</td>
+              <td>{{ p.poste|default:"—" }}</td>
+              <td style="color:var(--red);font-weight:600">{{ p.matricule }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p style="color:#7f8c8d;font-size:.84rem">Aucun personnel dans cette clinique.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block page_title %}Gestion des utilisateurs{% endblock %}
+{% block nav_utilisateurs %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-people-fill me-2" style="color:var(--red)"></i>Utilisateurs</h2>
+  <a href="{% url 'accounts:creer_utilisateur' %}" class="btn-rouge">
+    <i class="bi bi-person-plus me-1"></i>Nouvel utilisateur
+  </a>
+</div>
+
+<div class="card-marbialHosto mb-3">
+  <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+    <div class="search-bar flex-grow-1" style="max-width:400px">
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher par nom, email, identifiant…"/>
+      <button type="submit"><i class="bi bi-search"></i></button>
+    </div>
+    <select name="role" class="form-select" style="max-width:180px" onchange="this.form.submit()">
+      <option value="">Tous les rôles</option>
+      {% for val, label in roles %}
+        <option value="{{ val }}" {% if role_filtre == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if q or role_filtre %}
+      <a href="{% url 'accounts:liste_utilisateurs' %}" class="btn-rouge-outline">Effacer</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card-marbialHosto">
+  {% if users %}
+  <div style="overflow-x:auto">
+    <table class="table-marbialHosto">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Identifiant</th>
+          <th>Rôle</th>
+          <th>Téléphone</th>
+          <th>Inscription</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--red),#e74c3c);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;flex-shrink:0">
+                {{ u.initiales }}
+              </div>
+              <div>
+                <div class="fw-bold" style="font-size:.85rem">{{ u.get_full_name|default:"—" }}</div>
+                <div style="font-size:.74rem;color:#7f8c8d">{{ u.email|default:"—" }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-weight:600;color:var(--red)">{{ u.username }}</span></td>
+          <td>
+            {% if u.role == 'admin' %}
+              <span style="background:#fde8e8;color:var(--red);padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700"><i class="bi bi-shield-fill me-1"></i>{{ u.get_role_display }}</span>
+            {% elif u.role == 'medecin' %}
+              <span style="background:#d1e7dd;color:#0a3622;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700"><i class="bi bi-hospital me-1"></i>{{ u.get_role_display }}</span>
+            {% elif u.role == 'personnel' %}
+              <span style="background:#cff4fc;color:#055160;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700"><i class="bi bi-person-badge me-1"></i>{{ u.get_role_display }}</span>
+            {% else %}
+              <span style="background:#e2e3e5;color:#383d41;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700"><i class="bi bi-person me-1"></i>{{ u.get_role_display }}</span>
+            {% endif %}
+          </td>
+          <td>{{ u.telephone|default:"—" }}</td>
+          <td style="color:#7f8c8d">{{ u.date_joined|date:"d/m/Y" }}</td>
+          <td>
+            {% if u.is_active %}
+              <span style="background:#d1e7dd;color:#0a3622;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700">Actif</span>
+            {% else %}
+              <span style="background:#f8d7da;color:#58151c;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700">Inactif</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if u != request.user %}
+              <form method="post" action="{% url 'accounts:toggle_actif' u.pk %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit" class="topbar-icon"
+                  style="width:30px;height:30px;font-size:.85rem;{% if u.is_active %}color:#e74c3c{% else %}color:#27ae60{% endif %};border:none;background:none"
+                  title="{% if u.is_active %}Désactiver{% else %}Activer{% endif %}"
+                  onclick="return confirm('{% if u.is_active %}Désactiver{% else %}Activer{% endif %} {{ u.get_full_name|default:u.username }} ?')">
+                  <i class="bi bi-{% if u.is_active %}x-circle{% else %}check-circle{% endif %}"></i>
+                </button>
+              </form>
+              {% else %}
+              <span class="topbar-icon" style="width:30px;height:30px;font-size:.85rem;opacity:.3;cursor:default" title="Votre propre compte">
+                <i class="bi bi-lock"></i>
+              </span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-3" style="font-size:.78rem;color:#7f8c8d">
+    {{ users|length }} utilisateur{{ users|length|pluralize }} affiché{{ users|length|pluralize }}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-people" style="font-size:3rem;color:#ddd"></i>
+    <p class="mt-2" style="color:#7f8c8d">Aucun utilisateur trouvé.</p>
+    <a href="{% url 'accounts:creer_utilisateur' %}" class="btn-rouge mt-2">Créer un utilisateur</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
