@@ -1,0 +1,57 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Configuration{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Paramètres</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-gear text-vert me-2"></i>Configuration de la pharmacie</h1></div>
+<form method="post" action="{% url 'parametres:sauvegarder' %}" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-building me-2"></i>Informations générales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label fw-600">Nom de la pharmacie</label><input type="text" name="nom" class="form-control" value="{{ config.nom }}" required></div>
+          <div class="col-12"><label class="form-label fw-600">Slogan</label><input type="text" name="slogan" class="form-control" value="{{ config.slogan }}"></div>
+          <div class="col-12"><label class="form-label fw-600">Adresse</label><textarea name="adresse" class="form-control" rows="2">{{ config.adresse }}</textarea></div>
+          <div class="col-md-6"><label class="form-label fw-600">Ville</label><input type="text" name="ville" class="form-control" value="{{ config.ville }}"></div>
+          <div class="col-md-6"><label class="form-label fw-600">Téléphone</label><input type="text" name="telephone" class="form-control" value="{{ config.telephone }}"></div>
+          <div class="col-md-6"><label class="form-label fw-600">Téléphone 2</label><input type="text" name="telephone_2" class="form-control" value="{{ config.telephone_2 }}"></div>
+          <div class="col-md-6"><label class="form-label fw-600">Email</label><input type="email" name="email" class="form-control" value="{{ config.email }}"></div>
+          <div class="col-md-6"><label class="form-label fw-600">N° Licence</label><input type="text" name="numero_licence" class="form-control" value="{{ config.numero_licence }}"></div>
+          <div class="col-md-6"><label class="form-label fw-600">NIF</label><input type="text" name="numero_nif" class="form-control" value="{{ config.numero_nif }}"></div>
+          <div class="col-12"><label class="form-label fw-600">Logo</label><input type="file" name="logo" class="form-control" accept="image/*"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-receipt me-2"></i>Pied de page reçu</div>
+      <div class="card-body"><textarea name="pied_recu" class="form-control" rows="3">{{ config.pied_recu }}</textarea></div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-sliders me-2"></i>Paramètres métier</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label fw-600">Devise</label><input type="text" name="devise" class="form-control" value="{{ config.devise }}"></div>
+          <div class="col-6"><label class="form-label fw-600">Symbole</label><input type="text" name="symbole_devise" class="form-control" value="{{ config.symbole_devise }}"></div>
+          <div class="col-6"><label class="form-label fw-600">Seuil alerte stock</label><input type="number" name="seuil_alerte_stock" class="form-control" value="{{ config.seuil_alerte_stock }}" min="0"></div>
+          <div class="col-6"><label class="form-label fw-600">Jours alerte exp.</label><input type="number" name="jours_alerte_expiration" class="form-control" value="{{ config.jours_alerte_expiration }}" min="1"></div>
+          <div class="col-12"><label class="form-label fw-600">Remise max vendeur (%)</label><input type="number" name="remise_max_vendeur" class="form-control" value="{{ config.remise_max_vendeur }}" min="0" max="100" step="0.5"></div>
+          <div class="col-12">
+            <div class="form-check mb-2"><input type="checkbox" name="permettre_vente_dette" class="form-check-input" id="chkDette" {% if config.permettre_vente_dette %}checked{% endif %}><label class="form-check-label fw-500" for="chkDette">Permettre vente à crédit</label></div>
+            <div class="form-check"><input type="checkbox" name="impression_automatique" class="form-check-input" id="chkImprim" {% if config.impression_automatique %}checked{% endif %}><label class="form-check-label fw-500" for="chkImprim">Impression automatique du reçu</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mt-3 d-flex gap-2">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>Sauvegarder</button>
+</div>
+</form>
+</div>
+{% endblock %}

@@ -684,6 +684,127 @@
       .d3 {
         animation-delay: 0.3s;
       }
+
+      /* ══════════════════════════════════════════════
+         BOTTOM NAV MOBILE  (style TikTok / Spotify)
+         ══════════════════════════════════════════════ */
+      .bottom-nav {
+        display: none; /* cachée par défaut (desktop) */
+      }
+
+      @media (max-width: 768px) {
+
+        /* Masquer hamburger + liens dans la top navbar sur mobile */
+        .hamburger-pub { display: none !important; }
+        #navLinks      { display: none !important; }
+
+        /* Éviter que le contenu passe sous la bottom nav */
+        body { padding-bottom: 70px; }
+
+        /* ── Conteneur ── */
+        .bottom-nav {
+          display: flex;
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 64px;
+          background: #fff;
+          border-top: 1px solid #f0f0f0;
+          z-index: 999;
+          align-items: stretch;
+          /* Support safe-area iPhone */
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ── Chaque item ── */
+        .bn-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          text-decoration: none;
+          color: #bbb;
+          font-size: 0.6rem;
+          font-weight: 600;
+          letter-spacing: 0.2px;
+          position: relative;
+          transition: color 0.18s;
+          -webkit-tap-highlight-color: transparent;
+          user-select: none;
+        }
+
+        .bn-item i {
+          font-size: 1.3rem;
+          transition: transform 0.15s cubic-bezier(.34,1.56,.64,1);
+        }
+
+        /* Feedback tactile */
+        .bn-item:active i {
+          transform: scale(0.82);
+        }
+
+        /* ── État actif ── */
+        .bn-item.active {
+          color: var(--red);
+        }
+
+        /* Barre indicatrice en haut (style TikTok) */
+        .bn-item.active::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 24px;
+          height: 3px;
+          background: var(--red);
+          border-radius: 0 0 4px 4px;
+        }
+
+        /* Icône agrandie au focus */
+        .bn-item.active i {
+          transform: scale(1.1);
+        }
+
+        /* ── Bouton central (style Spotify) ── */
+        .bn-item.bn-cta {
+          color: #fff;
+        }
+
+        .bn-item.bn-cta .bn-cta-bubble {
+          width: 46px;
+          height: 46px;
+          background: var(--red);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 18px rgba(192, 57, 43, 0.45);
+          transition: transform 0.15s cubic-bezier(.34,1.56,.64,1),
+                      box-shadow 0.15s;
+          margin-top: -6px; /* dépasse légèrement */
+        }
+
+        .bn-item.bn-cta:active .bn-cta-bubble {
+          transform: scale(0.88);
+          box-shadow: 0 2px 8px rgba(192, 57, 43, 0.3);
+        }
+
+        .bn-item.bn-cta i {
+          color: #fff;
+          font-size: 1.15rem;
+        }
+
+        /* Cacher le label sous le bouton central */
+        .bn-item.bn-cta span { display: none; }
+
+        /* Active::before ne s'applique pas au CTA */
+        .bn-item.bn-cta::before { display: none; }
+      }
     </style>
   </head>
   <body>
@@ -712,9 +833,7 @@
           </li>
           {% else %}
           <li>
-            <a href="{% url 'accounts:connexion' %}" class="btn-nav-cnx"
-              >Connexion</a
-            >
+            <a href="{% url 'accounts:connexion' %}" class="btn-nav-cnx">Connexion</a>
           </li>
           <li>
             <a href="{% url 'accounts:inscription' %}" class="btn-nav-dash">
@@ -725,7 +844,25 @@
         </ul>
       </div>
     </nav>
-
+        <!-- MESSAGES / TOASTS -->
+        {% if messages %}
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+          {% for message in messages %}
+          <div class="toast show align-items-center text-bg-{{ message.tags }} border-0 shadow" role="alert">
+            <div class="d-flex">
+              <div class="toast-body fw-semibold">
+                {% if message.tags == 'success' %}<i class="bi bi-check-circle me-2"></i>
+                {% elif message.tags == 'danger' %}<i class="bi bi-exclamation-circle me-2"></i>
+                {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle me-2"></i>
+                {% else %}<i class="bi bi-info-circle me-2"></i>{% endif %}
+                {{ message }}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
     <!-- ══════════════════════ HERO ══════════════════════ -->
     <section class="hero">
       <div class="container">
@@ -744,10 +881,7 @@
               et humains.
             </p>
             <div class="hero-btns fade-hero d3">
-              <a
-                href="{% url 'accounts:inscription' %}"
-                class="btn-hero-primary"
-              >
+              <a href="{% url 'accounts:inscription' %}" class="btn-hero-primary">
                 <i class="bi bi-person-plus-fill"></i>Prendre un rendez-vous
               </a>
               <a href="#services" class="btn-hero-secondary">
@@ -759,173 +893,58 @@
           <div class="col-lg-6">
             <div class="hero-visual fade-hero d2">
               <div class="hero-circle">
-                <!-- Illustration SVG médecin -->
-                <svg
-                  viewBox="0 0 120 130"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    x="10"
-                    y="100"
-                    width="100"
-                    height="6"
-                    rx="3"
-                    fill="#e0e0e0"
-                  />
-                  <rect
-                    x="48"
-                    y="78"
-                    width="46"
-                    height="30"
-                    rx="4"
-                    fill="#bbb"
-                  />
-                  <rect
-                    x="50"
-                    y="80"
-                    width="42"
-                    height="26"
-                    rx="2"
-                    fill="#2d3748"
-                  />
-                  <rect
-                    x="54"
-                    y="86"
-                    width="20"
-                    height="2"
-                    rx="1"
-                    fill="#e74c3c"
-                  />
-                  <rect
-                    x="54"
-                    y="91"
-                    width="30"
-                    height="2"
-                    rx="1"
-                    fill="#555"
-                  />
-                  <rect
-                    x="54"
-                    y="96"
-                    width="24"
-                    height="2"
-                    rx="1"
-                    fill="#555"
-                  />
-                  <rect
-                    x="18"
-                    y="108"
-                    width="4"
-                    height="18"
-                    rx="2"
-                    fill="#ccc"
-                  />
-                  <rect
-                    x="32"
-                    y="108"
-                    width="4"
-                    height="18"
-                    rx="2"
-                    fill="#ccc"
-                  />
-                  <rect
-                    x="10"
-                    y="96"
-                    width="38"
-                    height="14"
-                    rx="5"
-                    fill="#e0e0e0"
-                  />
-                  <ellipse cx="30" cy="80" rx="13" ry="16" fill="#c0392b" />
-                  <circle cx="30" cy="58" r="13" fill="#f5c6b0" />
-                  <ellipse cx="30" cy="47" rx="13" ry="7" fill="#5d4037" />
-                  <circle cx="26" cy="57" r="1.5" fill="#333" />
-                  <circle cx="34" cy="57" r="1.5" fill="#333" />
-                  <path
-                    d="M27 63 Q30 66 33 63"
-                    stroke="#c0392b"
-                    stroke-width="1.5"
-                    fill="none"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M43 82 Q65 72 72 90"
-                    stroke="#c0392b"
-                    stroke-width="8"
-                    stroke-linecap="round"
-                    fill="none"
-                  />
-                  <circle cx="72" cy="92" r="5" fill="#f5c6b0" />
-                  <path
-                    d="M30 72 Q30 78 36 80 Q42 82 44 88"
-                    stroke="#555"
-                    stroke-width="2"
-                    fill="none"
-                    stroke-linecap="round"
-                  />
-                  <circle cx="44" cy="90" r="3" fill="#555" />
-                  <rect
-                    x="0"
-                    y="104"
-                    width="16"
-                    height="10"
-                    rx="3"
-                    fill="#c0392b"
-                  />
-                  <path
-                    d="M8 104 Q4 90 12 82"
-                    stroke="#27ae60"
-                    stroke-width="2.5"
-                    fill="none"
-                    stroke-linecap="round"
-                  />
-                  <ellipse cx="8" cy="82" rx="7" ry="5" fill="#27ae60" />
+                <svg viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="10" y="100" width="100" height="6" rx="3" fill="#e0e0e0"/>
+                  <rect x="48" y="78" width="46" height="30" rx="4" fill="#bbb"/>
+                  <rect x="50" y="80" width="42" height="26" rx="2" fill="#2d3748"/>
+                  <rect x="54" y="86" width="20" height="2" rx="1" fill="#e74c3c"/>
+                  <rect x="54" y="91" width="30" height="2" rx="1" fill="#555"/>
+                  <rect x="54" y="96" width="24" height="2" rx="1" fill="#555"/>
+                  <rect x="18" y="108" width="4" height="18" rx="2" fill="#ccc"/>
+                  <rect x="32" y="108" width="4" height="18" rx="2" fill="#ccc"/>
+                  <rect x="10" y="96" width="38" height="14" rx="5" fill="#e0e0e0"/>
+                  <ellipse cx="30" cy="80" rx="13" ry="16" fill="#c0392b"/>
+                  <circle cx="30" cy="58" r="13" fill="#f5c6b0"/>
+                  <ellipse cx="30" cy="47" rx="13" ry="7" fill="#5d4037"/>
+                  <circle cx="26" cy="57" r="1.5" fill="#333"/>
+                  <circle cx="34" cy="57" r="1.5" fill="#333"/>
+                  <path d="M27 63 Q30 66 33 63" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                  <path d="M43 82 Q65 72 72 90" stroke="#c0392b" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <circle cx="72" cy="92" r="5" fill="#f5c6b0"/>
+                  <path d="M30 72 Q30 78 36 80 Q42 82 44 88" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <circle cx="44" cy="90" r="3" fill="#555"/>
+                  <rect x="0" y="104" width="16" height="10" rx="3" fill="#c0392b"/>
+                  <path d="M8 104 Q4 90 12 82" stroke="#27ae60" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="8" cy="82" rx="7" ry="5" fill="#27ae60"/>
                 </svg>
 
-                <!-- Mini cartes flottantes -->
                 <div class="float-card fc1">
-                  <div
-                    class="float-card-icon"
-                    style="background: #d1e7dd; color: #0a3622"
-                  >
+                  <div class="float-card-icon" style="background:#d1e7dd;color:#0a3622">
                     <i class="bi bi-check-circle-fill"></i>
                   </div>
                   <div>
-                    <div style="font-size: 0.7rem; color: #7f8c8d">
-                      Patients traités
-                    </div>
-                    <div style="color: #1a1a2e">{{ total_patients }}+</div>
+                    <div style="font-size:0.7rem;color:#7f8c8d">Patients traités</div>
+                    <div style="color:#1a1a2e">{{ total_patients }}+</div>
                   </div>
                 </div>
 
                 <div class="float-card fc2">
-                  <div
-                    class="float-card-icon"
-                    style="background: #fef2f2; color: var(--red)"
-                  >
+                  <div class="float-card-icon" style="background:#fef2f2;color:var(--red)">
                     <i class="bi bi-hospital-fill"></i>
                   </div>
                   <div>
-                    <div style="font-size: 0.7rem; color: #7f8c8d">
-                      Médecins actifs
-                    </div>
-                    <div style="color: #1a1a2e">{{ total_medecins }}</div>
+                    <div style="font-size:0.7rem;color:#7f8c8d">Médecins actifs</div>
+                    <div style="color:#1a1a2e">{{ total_medecins }}</div>
                   </div>
                 </div>
 
                 <div class="float-card fc3">
-                  <div
-                    class="float-card-icon"
-                    style="background: #fff3cd; color: #856404"
-                  >
+                  <div class="float-card-icon" style="background:#fff3cd;color:#856404">
                     <i class="bi bi-star-fill"></i>
                   </div>
                   <div>
-                    <div style="font-size: 0.7rem; color: #7f8c8d">
-                      Satisfaction
-                    </div>
-                    <div style="color: #1a1a2e">98%</div>
+                    <div style="font-size:0.7rem;color:#7f8c8d">Satisfaction</div>
+                    <div style="color:#1a1a2e">98%</div>
                   </div>
                 </div>
               </div>
@@ -942,35 +961,25 @@
           <div class="col-6 col-md-3">
             <div class="stat-pill">
               <div class="stat-num" id="cnt-patients">{{ total_patients }}</div>
-              <div class="stat-lbl">
-                <i class="bi bi-person-fill me-1"></i>Patients enregistrés
-              </div>
+              <div class="stat-lbl"><i class="bi bi-person-fill me-1"></i>Patients enregistrés</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="stat-pill">
               <div class="stat-num" id="cnt-medecins">{{ total_medecins }}</div>
-              <div class="stat-lbl">
-                <i class="bi bi-hospital me-1"></i>Médecins disponibles
-              </div>
+              <div class="stat-lbl"><i class="bi bi-hospital me-1"></i>Médecins disponibles</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="stat-pill">
-              <div class="stat-num" id="cnt-cliniques">
-                {{ total_cliniques }}
-              </div>
-              <div class="stat-lbl">
-                <i class="bi bi-building me-1"></i>Cliniques partenaires
-              </div>
+              <div class="stat-num" id="cnt-cliniques">{{ total_cliniques }}</div>
+              <div class="stat-lbl"><i class="bi bi-building me-1"></i>Cliniques partenaires</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="stat-pill">
               <div class="stat-num">24/7</div>
-              <div class="stat-lbl">
-                <i class="bi bi-clock me-1"></i>Service disponible
-              </div>
+              <div class="stat-lbl"><i class="bi bi-clock me-1"></i>Service disponible</div>
             </div>
           </div>
         </div>
@@ -983,10 +992,7 @@
         <div class="row align-items-center g-5 mb-5">
           <div class="col-lg-5">
             <div class="section-label">Ce que nous offrons</div>
-            <h2 class="section-title">
-              Des services de santé
-              <span style="color: var(--red)">complets</span>
-            </h2>
+            <h2 class="section-title">Des services de santé <span style="color:var(--red)">complets</span></h2>
             <p class="section-sub">
               Du rendez-vous médical à la consultation spécialisée, marbialHosto
               met la technologie au service de votre santé.
@@ -996,70 +1002,44 @@
         <div class="row g-3">
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
-              <div class="service-icon">
-                <i class="bi bi-calendar-check"></i>
-              </div>
+              <div class="service-icon"><i class="bi bi-calendar-check"></i></div>
               <h5>Rendez-vous en ligne</h5>
-              <p>
-                Prenez rendez-vous avec le médecin de votre choix en quelques
-                clics, depuis n'importe quel appareil.
-              </p>
+              <p>Prenez rendez-vous avec le médecin de votre choix en quelques clics, depuis n'importe quel appareil.</p>
             </div>
           </div>
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
               <div class="service-icon"><i class="bi bi-folder2-open"></i></div>
               <h5>Dossier médical numérique</h5>
-              <p>
-                Votre historique médical complet, sécurisé et accessible à tout
-                moment par votre équipe soignante.
-              </p>
+              <p>Votre historique médical complet, sécurisé et accessible à tout moment par votre équipe soignante.</p>
             </div>
           </div>
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
               <div class="service-icon"><i class="bi bi-heart-pulse"></i></div>
               <h5>Suivi des constantes</h5>
-              <p>
-                Tension, température, poids, taille — vos données de santé
-                enregistrées à chaque consultation.
-              </p>
+              <p>Tension, température, poids, taille — vos données de santé enregistrées à chaque consultation.</p>
             </div>
           </div>
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
-              <div class="service-icon">
-                <i class="bi bi-clipboard2-pulse"></i>
-              </div>
+              <div class="service-icon"><i class="bi bi-clipboard2-pulse"></i></div>
               <h5>Ordonnances numériques</h5>
-              <p>
-                Vos prescriptions médicales dématérialisées, consultables à tout
-                moment depuis votre espace.
-              </p>
+              <p>Vos prescriptions médicales dématérialisées, consultables à tout moment depuis votre espace.</p>
             </div>
           </div>
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
-              <div class="service-icon">
-                <i class="bi bi-building-fill-add"></i>
-              </div>
+              <div class="service-icon"><i class="bi bi-building-fill-add"></i></div>
               <h5>Réseau de cliniques</h5>
-              <p>
-                Accédez à un réseau de cliniques partenaires et choisissez la
-                plus proche de chez vous.
-              </p>
+              <p>Accédez à un réseau de cliniques partenaires et choisissez la plus proche de chez vous.</p>
             </div>
           </div>
           <div class="col-md-6 col-lg-4">
             <div class="service-card">
-              <div class="service-icon">
-                <i class="bi bi-shield-lock-fill"></i>
-              </div>
+              <div class="service-icon"><i class="bi bi-shield-lock-fill"></i></div>
               <h5>Données sécurisées</h5>
-              <p>
-                La confidentialité de vos données médicales est notre priorité
-                absolue, protégée à tout moment.
-              </p>
+              <p>La confidentialité de vos données médicales est notre priorité absolue, protégée à tout moment.</p>
             </div>
           </div>
         </div>
@@ -1072,17 +1052,8 @@
       <div class="container">
         <div class="text-center mb-5">
           <div class="section-label">Notre équipe</div>
-          <h2 class="section-title">
-            Médecins <span style="color: var(--red)">disponibles</span>
-          </h2>
-          <p
-            style="
-              color: #7f8c8d;
-              font-size: 0.92rem;
-              max-width: 420px;
-              margin: 0 auto;
-            "
-          >
+          <h2 class="section-title">Médecins <span style="color:var(--red)">disponibles</span></h2>
+          <p style="color:#7f8c8d;font-size:0.92rem;max-width:420px;margin:0 auto">
             Des professionnels qualifiés et dévoués à votre service.
           </p>
         </div>
@@ -1091,20 +1062,14 @@
           <div class="col-6 col-md-4 col-lg-3">
             <div class="medecin-card">
               <div class="medecin-avatar">
-                {% if m.utilisateur and m.utilisateur.initiales %}
-             {{   m.utilisateur.initiales }}{% else %}<i
-                  class="bi bi-person-fill"
-                ></i
-                >{% endif %}
+                {% if m.utilisateur and m.utilisateur.initiales %}{{ m.utilisateur.initiales }}{% else %}<i class="bi bi-person-fill"></i>{% endif %}
               </div>
               <div class="medecin-nom">{{ m.nom_complet }}</div>
               <div class="mt-2">
-                <span class="medecin-spec"
-                  >{{ m.specialite|default:"Généraliste" }}</span
-                >
+                <span class="medecin-spec">{{ m.specialite|default:"Généraliste" }}</span>
               </div>
               {% if m.clinique %}
-              <div class="mt-2" style="font-size: 0.74rem; color: #7f8c8d">
+              <div class="mt-2" style="font-size:0.74rem;color:#7f8c8d">
                 <i class="bi bi-building me-1"></i>{{ m.clinique }}
               </div>
               {% endif %}
@@ -1113,11 +1078,7 @@
           {% endfor %}
         </div>
         <div class="text-center mt-4">
-          <a
-            href="{% url 'accounts:connexion' %}?next={% url 'hospital:medecin_liste' %}"
-            class="btn-hero-secondary"
-            style="display: inline-flex"
-          >
+          <a href="{% url 'accounts:connexion' %}?next={% url 'hospital:medecin_liste' %}" class="btn-hero-secondary" style="display:inline-flex">
             <i class="bi bi-arrow-right me-1"></i>Voir tous les médecins
           </a>
         </div>
@@ -1131,28 +1092,22 @@
       <div class="container">
         <div class="text-center mb-5">
           <div class="section-label">Nos établissements</div>
-          <h2 class="section-title">
-            Cliniques <span style="color: var(--red)">partenaires</span>
-          </h2>
+          <h2 class="section-title">Cliniques <span style="color:var(--red)">partenaires</span></h2>
         </div>
         <div class="row g-3">
           {% for c in cliniques %}
           <div class="col-md-6 col-lg-4">
             <div class="clinique-card">
-              <div class="clinique-icon">
-                <i class="bi bi-building-fill"></i>
-              </div>
+              <div class="clinique-icon"><i class="bi bi-building-fill"></i></div>
               <div>
                 <h5>{{ c.nom }}</h5>
                 <p>
-                  <i class="bi bi-geo-alt me-1" style="color: var(--red)"></i>
-                
-                  {{  c.adresse|truncatechars:70 }}
+                  <i class="bi bi-geo-alt me-1" style="color:var(--red)"></i>
+                  {{ c.adresse|truncatechars:70 }}
                 </p>
                 {% if c.telephone %}
                 <p class="mt-1">
-                  <i class="bi bi-telephone me-1" style="color: var(--red)"></i
-                  >{{ c.telephone }}
+                  <i class="bi bi-telephone me-1" style="color:var(--red)"></i>{{ c.telephone }}
                 </p>
                 {% endif %}
               </div>
@@ -1166,21 +1121,14 @@
 
     <!-- ══════════════════════ CTA ══════════════════════ -->
     <section class="cta-section" id="contact">
-      <div class="container" style="position: relative; z-index: 1">
+      <div class="container" style="position:relative;z-index:1">
         <h2>Prêt à prendre soin de votre santé ?</h2>
         <p>
           Rejoignez des milliers de patients qui font confiance à marbialHosto
           pour leurs soins. Créez votre compte gratuitement et prenez
           rendez-vous dès aujourd'hui.
         </p>
-        <div
-          style="
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-          "
-        >
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
           {% if user.is_authenticated %}
           <a href="{% url 'hospital:dashboard' %}" class="btn-cta-white">
             <i class="bi bi-speedometer2"></i>Accéder à mon espace
@@ -1203,15 +1151,10 @@
         <div class="row g-4">
           <div class="col-lg-4">
             <div class="footer-logo">
-              <div class="logo-icon">
-                <i class="bi bi-heart-pulse-fill"></i>
-              </div>
+              <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
               <span>marbialHosto</span>
             </div>
-            <p>
-              Système de gestion hospitalière moderne, au service de la santé
-              pour tous.
-            </p>
+            <p>Système de gestion hospitalière moderne, au service de la santé pour tous.</p>
           </div>
           <div class="col-6 col-lg-2">
             <div class="footer-title">Navigation</div>
@@ -1226,84 +1169,147 @@
             <div class="footer-title">Mon compte</div>
             <ul class="footer-links">
               {% if user.is_authenticated %}
-              <li>
-                <a href="{% url 'hospital:dashboard' %}">Tableau de bord</a>
-              </li>
+              <li><a href="{% url 'hospital:dashboard' %}">Tableau de bord</a></li>
               <li><a href="{% url 'accounts:profil' %}">Mon profil</a></li>
-              <li>
-                <a href="{% url 'accounts:deconnexion' %}">Déconnexion</a>
-              </li>
+              <li><a href="{% url 'accounts:deconnexion' %}">Déconnexion</a></li>
               {% else %}
               <li><a href="{% url 'accounts:connexion' %}">Connexion</a></li>
-              <li>
-                <a href="{% url 'accounts:inscription' %}">Inscription</a>
-              </li>
+              <li><a href="{% url 'accounts:inscription' %}">Inscription</a></li>
               {% endif %}
             </ul>
           </div>
           <div class="col-lg-4">
             <div class="footer-title">Contact</div>
-            <ul class="footer-links" style="line-height: 2">
-              <li>
-                <i class="bi bi-geo-alt me-2" style="color: var(--red)"></i
-                >Port-au-Prince, Haïti
-              </li>
-              <li>
-                <i class="bi bi-envelope me-2" style="color: var(--red)"></i
-                >contact@iafya.ht
-              </li>
-              <li>
-                <i class="bi bi-telephone me-2" style="color: var(--red)"></i
-                >+509 2812-0000
-              </li>
+            <ul class="footer-links" style="line-height:2">
+              <li><i class="bi bi-geo-alt me-2" style="color:var(--red)"></i>Port-au-Prince, Haïti</li>
+              <li><i class="bi bi-envelope me-2" style="color:var(--red)"></i>contact@iafya.ht</li>
+              <li><i class="bi bi-telephone me-2" style="color:var(--red)"></i>+509 2812-0000</li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          © {% now "Y" %} marbialHosto — Centre Admin Hospitalier. Tous droits
-          réservés.
+          © {% now "Y" %} marbialHosto — Centre Admin Hospitalier. Tous droits réservés.
         </div>
       </div>
     </footer>
 
+    <!-- ══════════════════════ BOTTOM NAV MOBILE ══════════════════════ -->
+    <nav class="bottom-nav" id="bottomNav">
+      <a href="#" class="bn-item active" data-section="home">
+        <i class="bi bi-house-fill"></i>
+        <span>Accueil</span>
+      </a>
+      <a href="#services" class="bn-item" data-section="services">
+        <i class="bi bi-grid-fill"></i>
+        <span>Services</span>
+      </a>
+      <!-- Bouton central mis en valeur (Spotify-style) -->
+      <a href="{% url 'accounts:inscription' %}" class="bn-item bn-cta">
+        <div class="bn-cta-bubble">
+          <i class="bi bi-calendar-plus-fill"></i>
+        </div>
+        <span>RDV</span>
+      </a>
+      <a href="#medecins" class="bn-item" data-section="medecins">
+        <i class="bi bi-people-fill"></i>
+        <span>Médecins</span>
+      </a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'hospital:dashboard' %}" class="bn-item" data-section="compte">
+        <i class="bi bi-person-fill"></i>
+        <span>Mon espace</span>
+      </a>
+      {% else %}
+      <a href="{% url 'accounts:connexion' %}" class="bn-item" data-section="compte">
+        <i class="bi bi-person-fill"></i>
+        <span>Connexion</span>
+      </a>
+      {% endif %}
+    </nav>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-      // Menu mobile
+      // Menu mobile (desktop uniquement via hamburger — masqué sur mobile)
       document.getElementById('hamburgerPub').addEventListener('click', function() {
         document.getElementById('navLinks').classList.toggle('open');
       });
-
-      // Fermer le menu au clic sur un lien
-      document.querySelectorAll('#navLinks a').forEach(a => {
-        a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+      document.querySelectorAll('#navLinks a').forEach(function(a) {
+        a.addEventListener('click', function() {
+          document.getElementById('navLinks').classList.remove('open');
+        });
       });
 
-      // Compteurs animés
+      // ── Compteurs animés ──
       function animateCount(el, target) {
         if (!el || !target) return;
-        const step = Math.max(1, Math.ceil(target / 50));
-        let cur = 0;
-        const t = setInterval(() => {
+        var step = Math.max(1, Math.ceil(target / 50));
+        var cur = 0;
+        var t = setInterval(function() {
           cur = Math.min(cur + step, target);
           el.textContent = cur.toLocaleString('fr-FR');
           if (cur >= target) clearInterval(t);
         }, 30);
       }
 
-      // Déclencher au scroll (Intersection Observer)
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
           if (e.isIntersecting) {
-            animateCount(document.getElementById('cnt-patients'), {{ total_patients }});
-            animateCount(document.getElementById('cnt-medecins'), {{ total_medecins }});
+            animateCount(document.getElementById('cnt-patients'),  {{ total_patients }});
+            animateCount(document.getElementById('cnt-medecins'),  {{ total_medecins }});
             animateCount(document.getElementById('cnt-cliniques'), {{ total_cliniques }});
             observer.disconnect();
           }
         });
       }, { threshold: 0.3 });
 
-      const statsSection = document.querySelector('.stats-section');
+      var statsSection = document.querySelector('.stats-section');
       if (statsSection) observer.observe(statsSection);
+
+      // ── Bottom nav : highlight actif selon section visible ──
+      (function() {
+        var items = document.querySelectorAll('.bn-item[data-section]');
+        var sections = {
+          home:     document.querySelector('.hero'),
+          services: document.getElementById('services'),
+          medecins: document.getElementById('medecins'),
+        };
+
+        function setActive(section) {
+          items.forEach(function(it) { it.classList.remove('active'); });
+          var target = Array.from(items).find(function(it) {
+            return it.dataset.section === section;
+          });
+          if (target) target.classList.add('active');
+        }
+
+        // Smooth scroll pour les ancres de la bottom nav
+        items.forEach(function(item) {
+          var href = item.getAttribute('href');
+          if (href && href.startsWith('#') && href.length > 1) {
+            item.addEventListener('click', function(e) {
+              e.preventDefault();
+              var el = document.querySelector(href);
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            });
+          }
+        });
+
+        // Suivi automatique au scroll
+        var io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              var key = Object.keys(sections).find(function(k) {
+                return sections[k] === entry.target;
+              });
+              if (key) setActive(key);
+            }
+          });
+        }, { threshold: 0.45 });
+
+        Object.values(sections).forEach(function(el) {
+          if (el) io.observe(el);
+        });
+      })();
     </script>
   </body>
 </html>

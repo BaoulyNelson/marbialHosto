@@ -1,0 +1,61 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Session {{ session.numero }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'caisse:sessions' %}">Sessions</a></li>
+<li class="breadcrumb-item active">{{ session.numero }}</li>
+{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title">Session {{ session.numero }}</h1><p class="page-subtitle">{{ session.caissier.get_full_name|default:session.caissier.username }}</p></div>
+  {% if session.statut == 'ouverte' %}
+  <a href="{% url 'caisse:fermer' session.pk %}" class="btn btn-warning rounded-3 px-4 fw-600"><i class="bi bi-lock me-2"></i>Fermer la session</a>
+  {% endif %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,.08)"><div class="stat-icon mb-1"><i class="bi bi-currency-dollar"></i></div><div class="stat-value">{{ session.total_ventes|floatformat:2 }} G</div><div class="stat-label">Total ventes</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,.08)"><div class="stat-icon mb-1" style="background:rgba(37,99,235,.1);color:#2563eb"><i class="bi bi-receipt"></i></div><div class="stat-value">{{ session.nombre_transactions }}</div><div class="stat-label">Transactions</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#22c55e;--card-bg:rgba(34,197,94,.08)"><div class="stat-icon mb-1" style="background:rgba(34,197,94,.1);color:#22c55e"><i class="bi bi-cash"></i></div><div class="stat-value">{{ session.total_ventes_especes|floatformat:2 }} G</div><div class="stat-label">Espèces</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#f59e0b;--card-bg:rgba(245,158,11,.08)"><div class="stat-icon mb-1" style="background:rgba(245,158,11,.1);color:#f59e0b"><i class="bi bi-phone"></i></div><div class="stat-value">{{ session.total_ventes_mobile|floatformat:2 }} G</div><div class="stat-label">Mobile Money</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card">
+      <div class="card-header fw-600">Récapitulatif</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Statut</td><td><span class="badge-statut {% if session.statut == 'ouverte' %}badge-ok{% else %}badge-info{% endif %}">{{ session.get_statut_display }}</span></td></tr>
+          <tr><td class="text-muted">Caissier</td><td class="fw-600">{{ session.caissier.get_full_name|default:session.caissier.username }}</td></tr>
+          <tr><td class="text-muted">Ouverture</td><td>{{ session.date_ouverture|date:"d/m/Y H:i" }}</td></tr>
+          {% if session.date_fermeture %}<tr><td class="text-muted">Fermeture</td><td>{{ session.date_fermeture|date:"d/m/Y H:i" }}</td></tr>{% endif %}
+          <tr><td class="text-muted">Fond ouverture</td><td class="font-mono">{{ session.fond_ouverture|floatformat:2 }} G</td></tr>
+          {% if session.statut == 'fermee' %}
+          <tr><td class="text-muted">Fond fermeture</td><td class="font-mono">{{ session.fond_fermeture|floatformat:2 }} G</td></tr>
+          <tr><td class="text-muted">Fond théorique</td><td class="font-mono">{{ session.fond_theorique|floatformat:2 }} G</td></tr>
+          <tr><td class="text-muted fw-600">Écart</td><td class="font-mono fw-700 {% if session.ecart == 0 %}text-success{% elif session.ecart > 0 %}text-warning{% else %}text-danger{% endif %}">{% if session.ecart >= 0 %}+{% endif %}{{ session.ecart|floatformat:2 }} G</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-8">
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-receipt me-2"></i>Ventes de la session</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>N° Vente</th><th>Heure</th><th>Client</th><th class="text-end">Montant</th><th>Mode</th></tr></thead>
+          <tbody>
+            {% for v in ventes %}
+            <tr><td><a href="{% url 'ventes:detail' v.pk %}" class="text-vert fw-600">{{ v.numero }}</a></td><td>{{ v.date_vente|date:"H:i" }}</td><td>{{ v.client.nom_complet|default:"Comptoir" }}</td><td class="text-end font-mono fw-bold">{{ v.montant_total|floatformat:2 }} G</td><td><small>{{ v.get_mode_paiement_display }}</small></td></tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Aucune vente</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

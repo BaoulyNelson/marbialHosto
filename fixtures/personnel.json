@@ -1,0 +1,44 @@
+[
+  {
+    "model": "hospital.personnel",
+    "pk": 1,
+    "fields": {
+      "utilisateur": null,
+      "matricule": "PER-000001",
+      "poste": "infirmier",
+      "clinique": 1,
+      "telephone": "+509 3500-0101",
+      "date_embauche": "2023-01-10",
+      "actif": true,
+      "date_creation": "2024-01-16T08:30:00Z"
+    }
+  },
+  {
+    "model": "hospital.personnel",
+    "pk": 2,
+    "fields": {
+      "utilisateur": null,
+      "matricule": "PER-000002",
+      "poste": "secretaire",
+      "clinique": 2,
+      "telephone": "+509 3500-0202",
+      "date_embauche": "2023-05-20",
+      "actif": true,
+      "date_creation": "2024-03-11T09:15:00Z"
+    }
+  },
+  {
+    "model": "hospital.personnel",
+    "pk": 3,
+    "fields": {
+      "utilisateur": null,
+      "matricule": "PER-000003",
+      "poste": "laborantin",
+      "clinique": 1,
+      "telephone": "+509 3500-0303",
+      "date_embauche": "2024-02-01",
+      "actif": true,
+      "date_creation": "2024-02-01T08:00:00Z"
+    }
+  }
+]

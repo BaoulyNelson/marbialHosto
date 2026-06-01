@@ -1,0 +1,25 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Gestion du Stock{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Stock</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-boxes text-vert me-2"></i>Gestion du Stock</h1></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'stock:ajouter_lot' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter un lot</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,0.08)"><div class="stat-icon mb-2"><i class="bi bi-boxes"></i></div><div class="stat-value">{{ total_medicaments }}</div><div class="stat-label">Références</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#ef4444;--card-bg:rgba(239,68,68,0.08)"><div class="stat-icon mb-2" style="background:rgba(239,68,68,0.1);color:#ef4444"><i class="bi bi-x-circle"></i></div><div class="stat-value">{{ ruptures }}</div><div class="stat-label">Ruptures</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#f59e0b;--card-bg:rgba(245,158,11,0.08)"><div class="stat-icon mb-2" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i class="bi bi-exclamation-triangle"></i></div><div class="stat-value">{{ sous_seuil }}</div><div class="stat-label">Sous seuil</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card" style="--card-color:#ef4444;--card-bg:rgba(239,68,68,0.08)"><div class="stat-icon mb-2" style="background:rgba(239,68,68,0.1);color:#ef4444"><i class="bi bi-calendar-x"></i></div><div class="stat-value">{{ lots_expires }}</div><div class="stat-label">Lots expirés</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><a href="{% url 'stock:lots' %}" class="text-decoration-none"><div class="card p-4 text-center h-100 card-hover"><i class="bi bi-archive fs-1 text-vert mb-3"></i><h5 class="fw-700">Lots de stock</h5><p class="text-muted small">Gérer tous les lots, dates d'expiration</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'stock:mouvements' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-arrow-left-right fs-1 text-primary mb-3"></i><h5 class="fw-700">Mouvements</h5><p class="text-muted small">Historique entrées/sorties</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'stock:alertes' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-bell{% if alertes_non_lues %}-fill text-danger{% else %} text-warning{% endif %} fs-1 mb-3"></i><h5 class="fw-700">Alertes <{% if alertes_non_lues %} span class="badge bg-danger">{{ alertes_non_lues }}</span>{% endif %}</h5><p class="text-muted small">Ruptures, expirations, seuils bas</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'stock:inventaires' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-clipboard-check fs-1 text-success mb-3"></i><h5 class="fw-700">Inventaires</h5><p class="text-muted small">Comptage physique du stock</p></div></a></div>
+</div>
+</div>
+{% endblock %}

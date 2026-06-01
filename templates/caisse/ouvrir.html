@@ -1,0 +1,27 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Ouvrir session{% endblock %}
+{% block contenu %}
+<div class="fade-in-up row justify-content-center">
+<div class="col-12 col-md-12">
+  <div class="card">
+    <div class="card-header fw-700"><i class="bi bi-unlock text-vert me-2"></i>Ouvrir une session de caisse</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label fw-600">Fond de caisse (HTG)</label>
+          <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-cash"></i></span>
+            <input type="number" name="fond_ouverture" class="form-control" step="0.01" min="0" value="0" required>
+            <span class="input-group-text">G</span>
+          </div>
+          <small class="text-muted">Montant en espèces présent dans la caisse à l'ouverture</small>
+        </div>
+        <button type="submit" class="btn btn-ph-primary w-100 py-3 rounded-3 fw-700"><i class="bi bi-unlock me-2"></i>Ouvrir la session</button>
+        <a href="{% url 'caisse:tableau' %}" class="btn btn-light w-100 mt-2 rounded-3">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

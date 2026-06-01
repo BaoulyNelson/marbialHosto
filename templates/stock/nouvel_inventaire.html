@@ -1,0 +1,23 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Nouvel inventaire{% endblock %}
+{% block contenu %}
+<div class="fade-in-up row justify-content-center">
+<div class="col-12 col-md-12">
+  <div class="card">
+    <div class="card-header fw-700"><i class="bi bi-clipboard-check text-vert me-2"></i>Démarrer un inventaire</div>
+    <div class="card-body">
+      <div class="alert alert-warning rounded-3 mb-4"><i class="bi bi-exclamation-triangle me-2"></i>Un inventaire créera une fiche de comptage pour tous les lots actifs. Assurez-vous de disposer du temps nécessaire.</div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label fw-600">Description / Motif</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Ex: Inventaire mensuel janvier 2024..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-ph-primary w-100 py-3 rounded-3 fw-700"><i class="bi bi-play-circle me-2"></i>Démarrer l'inventaire</button>
+        <a href="{% url 'stock:inventaires' %}" class="btn btn-light w-100 mt-2 rounded-3">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

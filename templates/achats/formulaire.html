@@ -1,0 +1,59 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Nouvelle commande{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'achats:liste' %}">Achats</a></li><li class="breadcrumb-item active">Nouvelle commande</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-basket3 text-vert me-2"></i>Nouvelle commande d'achat</h1></div>
+<form method="post">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-md-12">
+    <div class="card mb-3">
+      <div class="card-header fw-600">Fournisseur et dates</div>
+      <div class="card-body">
+        <div class="mb-3"><label class="form-label fw-600">Fournisseur <span class="text-danger">*</span></label>
+          <select name="fournisseur" class="form-select" required><option value="">-- Sélectionner --</option>{% for f in fournisseurs %}<option value="{{ f.pk }}">{{ f.nom }}</option>{% endfor %}</select></div>
+        <div class="mb-3"><label class="form-label fw-600">Date de livraison prévue</label>
+          <input type="date" name="date_livraison_prevue" class="form-control"></div>
+        <div><label class="form-label fw-600">Notes</label>
+          <textarea name="notes" class="form-control" rows="2"></textarea></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center fw-600">
+        <span>Articles à commander</span>
+        <button type="button" class="btn btn-sm btn-ph-outline rounded-3" onclick="ajouterLigne()"><i class="bi bi-plus me-1"></i>Ajouter ligne</button>
+      </div>
+      <div class="card-body">
+        <div id="lignes-commande">
+          <div class="ligne-cmd row g-2 mb-2">
+            <div class="col-md-5"><select name="medicament_id" class="form-select form-select-sm"><option value="">-- Médicament --</option>{% for m in medicaments %}<option value="{{ m.pk }}">{{ m.denomination }} {{ m.dosage }}</option>{% endfor %}</select></div>
+            <div class="col-md-2"><input type="number" name="quantite" class="form-control form-control-sm" placeholder="Qté" min="1" value="1"></div>
+            <div class="col-md-2"><input type="number" name="prix_unitaire" class="form-control form-control-sm" placeholder="Prix HT" step="0.01" min="0"></div>
+            <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.ligne-cmd').remove()"><i class="bi bi-trash3"></i></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-2 mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>Créer la commande</button>
+  <a href="{% url 'achats:liste' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+</div>
+</form>
+</div>
+{% endblock %}
+{% block js_extra %}
+<script>
+const tplMeds = `{% for m in medicaments %}<option value="{{ m.pk }}">{{ m.denomination }} {{ m.dosage }}</option>{% endfor %}`;
+function ajouterLigne() {
+  const div = document.createElement('div');
+  div.className = 'ligne-cmd row g-2 mb-2';
+  div.innerHTML = `<div class="col-md-5"><select name="medicament_id" class="form-select form-select-sm"><option value="">-- Médicament --</option>${tplMeds}</select></div><div class="col-md-2"><input type="number" name="quantite" class="form-control form-control-sm" placeholder="Qté" min="1" value="1"></div><div class="col-md-2"><input type="number" name="prix_unitaire" class="form-control form-control-sm" placeholder="Prix HT" step="0.01" min="0"></div><div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.ligne-cmd').remove()"><i class="bi bi-trash3"></i></button></div>`;
+  document.getElementById('lignes-commande').appendChild(div);
+}
+</script>
+{% endblock %}

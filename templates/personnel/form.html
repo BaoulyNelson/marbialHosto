@@ -1,0 +1,72 @@
+{% extends 'base_hospital.html' %} {% block title %}{{ titre }}{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %} {% block nav_personnel %}active{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>
+    <i class="bi bi-person-workspace me-2" style="color: var(--red)"></i>{{ titre }}
+  </h2>
+  <a href="{% url 'hospital:personnel_liste' %}" class="btn-rouge-outline">Retour</a>
+</div>
+
+<div class="card-marbialHosto">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.matricule.label }} <span style="color: var(--red)">*</span></label>
+        {{ form.matricule }}
+        {% if form.matricule.errors %}
+        <div class="text-danger small mt-1">{{ form.matricule.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.poste.label }} <span style="color: var(--red)">*</span></label>
+        {{ form.poste }}
+        {% if form.poste.errors %}
+        <div class="text-danger small mt-1">{{ form.poste.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.clinique.label }}</label>
+        {{ form.clinique }}
+        {% if form.clinique.errors %}
+        <div class="text-danger small mt-1">{{ form.clinique.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.telephone.label }}</label>
+        {{ form.telephone }}
+        {% if form.telephone.errors %}
+        <div class="text-danger small mt-1">{{ form.telephone.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_embauche.label }}</label>
+        {{ form.date_embauche }}
+        {% if form.date_embauche.errors %}
+        <div class="text-danger small mt-1">{{ form.date_embauche.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6 d-flex align-items-center gap-2" style="padding-top: 28px">
+        {{ form.actif }}
+        <label class="form-label mb-0">{{ form.actif.label }}</label>
+      </div>
+
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn-rouge">
+        <i class="bi bi-save me-1"></i>Enregistrer
+      </button>
+      <a href="{% url 'hospital:personnel_liste' %}" class="btn-rouge-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

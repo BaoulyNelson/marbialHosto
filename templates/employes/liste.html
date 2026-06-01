@@ -1,0 +1,51 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Employés{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Employés</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-person-badge text-vert me-2"></i>Gestion des employés</h1></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'accounts:liste_roles' %}" class="btn btn-outline-secondary rounded-3 px-3"><i class="bi bi-shield-lock me-1"></i>Rôles</a>
+    <a href="{% url 'accounts:journal' %}" class="btn btn-outline-secondary rounded-3 px-3"><i class="bi bi-journal me-1"></i>Journal</a>
+    <a href="{% url 'employes:creer' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter</a>
+  </div>
+</div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Nom, identifiant, email..." value="{{ recherche }}"></div>
+    <div class="col-md-3"><select name="role" class="form-select form-select-sm" data-auto-submit><option value="">Tous rôles</option>{% for r in roles %}<option value="{{ r.pk }}" {% if role_filtre == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.nom }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4"><i class="bi bi-search me-1"></i>Filtrer</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>N° Emp.</th><th>Employé</th><th>Identifiant</th><th>Rôle</th><th>Poste</th><th>Téléphone</th><th class="text-center">Statut</th><th class="text-center">Actions</th></tr></thead>
+      <tbody>
+        {% for u in utilisateurs %}
+        <tr>
+          <td><span class="font-mono small text-muted">{{ u.numero_employe }}</span></td>
+          <td><strong>{{ u.get_full_name|default:u.username }}</strong>{% if u.email %}<br><small class="text-muted">{{ u.email }}</small>{% endif %}</td>
+          <td><span class="font-mono">{{ u.username }}</span></td>
+          <td>{% if u.role %}<span class="badge bg-primary-subtle text-primary">{{ u.role.nom }}</span>{% elif u.is_superuser %}<span class="badge bg-danger-subtle text-danger">Super Admin</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+          <td>{{ u.poste|default:"-" }}</td>
+          <td>{{ u.telephone|default:"-" }}</td>
+          <td class="text-center">
+            {% if u.compte_bloque %}<span class="badge-statut badge-danger">Bloqué</span>
+            {% elif u.is_active %}<span class="badge-statut badge-ok">Actif</span>
+            {% else %}<span class="badge-statut badge-info">Inactif</span>{% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'employes:modifier' u.pk %}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-person-badge fs-1 d-block mb-3 opacity-25"></i>Aucun employé trouvé</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

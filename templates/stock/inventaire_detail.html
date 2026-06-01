@@ -1,0 +1,53 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Inventaire {{ inventaire.reference }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'stock:inventaires' %}">Inventaires</a></li><li class="breadcrumb-item active">{{ inventaire.reference }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-clipboard-check text-vert me-2"></i>{{ inventaire.reference }}</h1>
+  <p class="page-subtitle">{{ inventaire.get_statut_display }} · {{ inventaire.date_debut|date:"d/m/Y" }}</p></div>
+</div>
+{% if inventaire.statut == 'en_cours' %}
+<div class="alert alert-info rounded-3 mb-3"><i class="bi bi-info-circle me-2"></i>Entrez les quantités comptées pour chaque lot, puis sauvegardez.</div>
+{% endif %}
+<form method="post">
+{% csrf_token %}
+<div class="card">
+  <div class="card-header fw-600">Lignes d'inventaire ({{ lignes.count }} lots)</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Médicament</th><th>N° Lot</th><th>Exp.</th><th class="text-center">Qté théorique</th><th class="text-center">Qté comptée</th><th class="text-center">Écart</th></tr></thead>
+        <tbody>
+          {% for ligne in lignes %}
+          <tr {% if ligne.quantite_comptee is not None and ligne.ecart != 0 %}class="table-warning"{% endif %}>
+            <td><span class="fw-600 small">{{ ligne.lot.medicament.denomination|truncatechars:28 }}</span></td>
+            <td><span class="font-mono small">{{ ligne.lot.numero_lot }}</span></td>
+            <td><small>{{ ligne.lot.date_expiration|date:"d/m/Y" }}</small></td>
+            <td class="text-center font-mono fw-bold">{{ ligne.quantite_theorique }}</td>
+            <td class="text-center">
+              {% if inventaire.statut == 'en_cours' %}
+              <input type="number" name="qte_{{ ligne.pk }}" class="form-control form-control-sm text-center" style="width:80px;margin:auto" min="0" value="{{ ligne.quantite_comptee|default:'' }}" placeholder="-">
+              {% else %}
+              <span class="font-mono">{{ ligne.quantite_comptee|default:"-" }}</span>
+              {% endif %}
+            </td>
+            <td class="text-center font-mono fw-bold {% if ligne.ecart > 0 %}text-success{% elif ligne.ecart < 0 %}text-danger{% endif %}">{% if ligne.quantite_comptee is not None %}{% if ligne.ecart > 0 %}+{% endif %}{{ ligne.ecart }}{% else %}-{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% if inventaire.statut == 'en_cours' %}
+<div class="mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-save me-2"></i>Sauvegarder les comptages</button>
+  <a href="{% url 'stock:inventaires' %}" class="btn btn-light rounded-3 px-4 ms-2">Retour</a>
+</div>
+{% else %}
+<a href="{% url 'stock:inventaires' %}" class="btn btn-light rounded-3 px-4 mt-3">Retour</a>
+{% endif %}
+</form>
+</div>
+{% endblock %}

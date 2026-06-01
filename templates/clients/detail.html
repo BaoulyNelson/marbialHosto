@@ -1,0 +1,77 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}{{ client.nom_complet }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'clients:liste' %}">Clients</a></li><li class="breadcrumb-item active">{{ client.nom_complet }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title">{{ client.nom_complet }}</h1><p class="page-subtitle">Code: {{ client.code }}</p></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'clients:modifier' client.pk %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-pencil me-2"></i>Modifier</a>
+    <a href="{% url 'clients:creer_ordonnance' %}?client={{ client.pk }}" class="btn btn-outline-secondary rounded-3 px-4"><i class="bi bi-file-medical me-2"></i>Nouvelle ordonnance</a>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card mb-3">
+      <div class="card-body text-center pt-4">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#0f7a5a,#1a9c73);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;color:white;margin-bottom:12px">{{ client.prenom|first|upper }}</div>
+        <h5 class="fw-700 mb-1">{{ client.nom_complet }}</h5>
+        <div class="text-muted small mb-3">{{ client.get_type_client_display }} {% if client.age %}· {{ client.age }} ans{% endif %}</div>
+        {% if client.telephone %}<div class="mb-1"><i class="bi bi-phone me-2 text-vert"></i>{{ client.telephone }}</div>{% endif %}
+        {% if client.email %}<div class="mb-1"><i class="bi bi-envelope me-2 text-vert"></i>{{ client.email }}</div>{% endif %}
+        {% if client.adresse %}<div class="mb-1"><i class="bi bi-geo-alt me-2 text-vert"></i>{{ client.adresse }}</div>{% endif %}
+      </div>
+    </div>
+    {% if client.numero_assurance %}
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-shield-check me-2 text-vert"></i>Assurance</div>
+      <div class="card-body">
+        <div class="mb-1 fw-600">{{ client.compagnie_assurance }}</div>
+        <div class="text-muted small">N°: {{ client.numero_assurance }}</div>
+        <div class="mt-2"><span class="badge bg-success-subtle text-success">Couverture: {{ client.taux_couverture }}%</span></div>
+      </div>
+    </div>
+    {% endif %}
+    {% if client.allergies %}
+    <div class="card border-warning">
+      <div class="card-header fw-600 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Allergies connues</div>
+      <div class="card-body"><p class="mb-0 small">{{ client.allergies }}</p></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-12 col-md-8">
+    <div class="row g-3 mb-3">
+      <div class="col-6"><div class="stat-card" style="--card-color:#0f7a5a"><div class="stat-icon mb-2"><i class="bi bi-receipt"></i></div><div class="stat-value">{{ client.nombre_ventes }}</div><div class="stat-label">Achats</div></div></div>
+      <div class="col-6"><div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,0.08)"><div class="stat-icon mb-2" style="background:rgba(37,99,235,0.1);color:#2563eb"><i class="bi bi-currency-dollar"></i></div><div class="stat-value">{{ client.total_achats|floatformat:0 }} G</div><div class="stat-label">Total achats</div></div></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-receipt me-2"></i>Dernières ventes</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>N° Vente</th><th>Date</th><th class="text-end">Montant</th><th>Mode</th></tr></thead>
+          <tbody>
+            {% for v in ventes %}
+            <tr><td><a href="{% url 'ventes:detail' v.pk %}" class="text-vert fw-600">{{ v.numero }}</a></td><td>{{ v.date_vente|date:"d/m/Y" }}</td><td class="text-end font-mono">{{ v.montant_total|floatformat:2 }} G</td><td><small>{{ v.get_mode_paiement_display }}</small></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Aucune vente</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-file-medical me-2"></i>Ordonnances récentes</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>N° Ordonnance</th><th>Médecin</th><th>Date</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for o in ordonnances %}
+            <tr><td><a href="{% url 'clients:detail_ordonnance' o.pk %}" class="text-vert fw-600">{{ o.numero }}</a></td><td>{{ o.medecin }}</td><td>{{ o.date_prescription|date:"d/m/Y" }}</td><td><span class="badge-statut badge-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Aucune ordonnance</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Tableau de bord</li>
+{% endblock %}
+
+{% block contenu %}
+<div class="fade-in-up">
+
+<!-- ═══ EN-TÊTE ═══ -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tableau de bord</h1>
+    <p class="page-subtitle">Bienvenue, {{ request.user.prenom|default:request.user.first_name|default:request.user.username }} · {{ today|date:"l d F Y" }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <!-- Après ✅ -->
+    {% if perms_pharmacie.peut_vendre or perms_pharmacie.est_admin %}
+
+    <a href="{% url 'ventes:pos' %}" class="btn btn-ph-primary rounded-3 px-4">
+      <i class="bi bi-cart-plus me-2"></i>Nouvelle vente
+    </a>
+    {% endif %}
+    {% if session_caisse %}
+    <a href="{% url 'caisse:tableau' %}" class="btn btn-success rounded-3 px-3">
+      <i class="bi bi-cash-coin me-1 pulse-dot"></i>Caisse ouverte
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ═══ CARTES STATISTIQUES PRINCIPALES ═══ -->
+<div class="row g-3 mb-4">
+  <!-- CA aujourd'hui -->
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,0.08)">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+        <span class="stat-trend {% if variation_ca >= 0 %}hausse{% else %}baisse{% endif %} small">
+          <i class="bi bi-arrow-{% if variation_ca >= 0 %}up{% else %}down{% endif %}"></i>
+          {{ variation_ca|floatformat:1 }}%
+        </span>
+      </div>
+      <div class="stat-value">{{ ca_aujourd_hui|floatformat:0|intcomma }} G</div>
+      <div class="stat-label mt-1">CA aujourd'hui</div>
+      <div class="text-muted mt-2" style="font-size:0.75rem">
+        <i class="bi bi-receipt me-1"></i>{{ nb_ventes_aujourd_hui }} vente{{ nb_ventes_aujourd_hui|pluralize }}
+      </div>
+    </div>
+  </div>
+
+  <!-- CA du mois -->
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,0.08)">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon" style="background:rgba(37,99,235,0.1);color:#2563eb"><i class="bi bi-calendar-month"></i></div>
+      </div>
+      <div class="stat-value">{{ ca_mois|floatformat:0|intcomma }} G</div>
+      <div class="stat-label mt-1">CA ce mois</div>
+      <div class="text-muted mt-2" style="font-size:0.75rem">
+        <i class="bi bi-receipt me-1"></i>{{ nb_ventes_mois }} vente{{ nb_ventes_mois|pluralize }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Valeur du stock -->
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#8b5cf6;--card-bg:rgba(139,92,246,0.08)">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6"><i class="bi bi-boxes"></i></div>
+        {% if nb_ruptures > 0 %}
+        <span class="badge bg-danger rounded-pill" style="font-size:0.65rem">{{ nb_ruptures }} rupture{{ nb_ruptures|pluralize }}</span>
+        {% endif %}
+      </div>
+      <div class="stat-value">{{ nb_medicaments }}</div>
+      <div class="stat-label mt-1">Références actives</div>
+      <div class="text-muted mt-2" style="font-size:0.75rem">
+        {% if nb_sous_seuil > 0 %}<span class="text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ nb_sous_seuil }} sous seuil</span>{% else %}<span class="text-success"><i class="bi bi-check-circle me-1"></i>Stock normal</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Clients -->
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#f59e0b;--card-bg:rgba(245,158,11,0.08)">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i class="bi bi-people"></i></div>
+        {% if nouveaux_clients_mois > 0 %}
+        <span style="background:#fef9c3;color:#854d0e;padding:2px 8px;border-radius:12px;font-size:0.68rem;font-weight:600">+{{ nouveaux_clients_mois }} ce mois</span>
+        {% endif %}
+      </div>
+      <div class="stat-value">{{ nb_clients }}</div>
+      <div class="stat-label mt-1">Clients enregistrés</div>
+      <div class="text-muted mt-2" style="font-size:0.75rem">
+        <i class="bi bi-truck me-1"></i>{{ nb_fournisseurs }} fournisseur{{ nb_fournisseurs|pluralize }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ALERTES CRITIQUES ═══ -->
+{% if lots_expires > 0 or nb_ruptures > 0 or commandes_en_cours > 0 %}
+<div class="row g-2 mb-4">
+  {% if lots_expires > 0 %}
+  <div class="col-12 col-md-4">
+    <a href="{% url 'stock:lots' %}?expiration=expire" class="text-decoration-none">
+      <div class="alert alert-danger d-flex align-items-center gap-3 mb-0 rounded-3 py-3">
+        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        <div><strong>{{ lots_expires }} lot{{ lots_expires|pluralize }} expiré{{ lots_expires|pluralize }}</strong><br><small>Retrait immédiat requis</small></div>
+        <i class="bi bi-chevron-right ms-auto"></i>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if lots_expiration > 0 %}
+  <div class="col-12 col-md-4">
+    <a href="{% url 'stock:lots' %}?expiration=attention" class="text-decoration-none">
+      <div class="alert alert-warning d-flex align-items-center gap-3 mb-0 rounded-3 py-3">
+        <i class="bi bi-clock-history fs-5"></i>
+        <div><strong>{{ lots_expiration }} lot{{ lots_expiration|pluralize }} expire{{ lots_expiration|pluralize }} bientôt</strong><br><small>Dans les 90 prochains jours</small></div>
+        <i class="bi bi-chevron-right ms-auto"></i>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if commandes_en_cours > 0 %}
+  <div class="col-12 col-md-4">
+    <a href="{% url 'achats:liste' %}?statut=envoyee" class="text-decoration-none">
+      <div class="alert alert-info d-flex align-items-center gap-3 mb-0 rounded-3 py-3">
+        <i class="bi bi-truck fs-5"></i>
+        <div><strong>{{ commandes_en_cours }} commande{{ commandes_en_cours|pluralize }} en cours</strong><br><small>En attente de réception</small></div>
+        <i class="bi bi-chevron-right ms-auto"></i>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- ═══ GRAPHIQUES ═══ -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-graph-up-arrow text-vert me-2"></i>Ventes des 7 derniers jours</span>
+        <a href="{% url 'rapports:ventes' %}" class="btn btn-sm btn-ph-outline rounded-3">Voir rapports</a>
+      </div>
+      <div class="card-body" style="height:250px">
+        <canvas id="graphiqueVentes7j"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart-fill text-vert me-2"></i>6 derniers mois</div>
+      <div class="card-body" style="height:250px">
+        <canvas id="graphiqueVentes6m"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABLEAUX ═══ -->
+<div class="row g-3">
+  <!-- Dernières ventes -->
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt text-vert me-2"></i>Dernières ventes</span>
+        <a href="{% url 'ventes:liste' %}" class="btn btn-sm btn-ph-outline rounded-3">Tout voir</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>N° Vente</th>
+                <th>Client</th>
+                <th>Vendeur</th>
+                <th class="text-end">Montant</th>
+                <th>Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for vente in dernieres_ventes %}
+              <tr>
+                <td>
+                  <a href="{% url 'ventes:detail' vente.pk %}" class="fw-600 text-vert">{{ vente.numero }}</a>
+                  <br><small class="text-muted">{{ vente.date_vente|date:"d/m H:i" }}</small>
+                </td>
+                <td>{{ vente.client.nom_complet|default:"Comptoir" }}</td>
+                <td>{{ vente.vendeur.first_name|default:"-" }}</td>
+                <td class="text-end fw-bold font-mono">{{ vente.montant_total|floatformat:2 }} G</td>
+                <td><span class="badge bg-light text-dark">{{ vente.get_mode_paiement_display }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">Aucune vente aujourd'hui</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top médicaments + Alertes -->
+  <div class="col-12 col-lg-5">
+    <!-- Top médicaments -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-trophy text-vert me-2"></i>Top médicaments ce mois</div>
+      <div class="card-body p-0">
+        {% for prod in top_medicaments %}
+        <div class="d-flex align-items-center justify-content-between px-4 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-700 text-muted" style="width:20px;font-size:0.85rem">#{{ forloop.counter }}</span>
+            <div>
+              <div class="fw-600 small">{{ prod.medicament__denomination|truncatechars:28 }}</div>
+              <div class="text-muted" style="font-size:0.75rem">{{ prod.total_vendu }} unité{{ prod.total_vendu|pluralize }}</div>
+            </div>
+          </div>
+          <span class="fw-bold text-vert font-mono small">{{ prod.ca|floatformat:0 }} G</span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 small">Aucune donnée ce mois</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Alertes actives -->
+    {% if alertes_actives %}
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-bell-fill text-warning me-2"></i>Alertes stock</span>
+        <a href="{% url 'stock:alertes' %}" class="btn btn-sm btn-ph-outline rounded-3">Gérer</a>
+      </div>
+      <div class="card-body p-0">
+        {% for alerte in alertes_actives %}
+        <div class="d-flex align-items-start gap-3 px-4 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <i class="bi bi-exclamation-circle-fill {% if alerte.niveau_urgence == 'critique' %}text-danger{% elif alerte.niveau_urgence == 'avertissement' %}text-warning{% else %}text-info{% endif %} mt-1"></i>
+          <div>
+            <div class="fw-600 small">{{ alerte.medicament.denomination|truncatechars:30 }}</div>
+            <div class="text-muted" style="font-size:0.75rem">{{ alerte.message|truncatechars:50 }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+</div><!-- fin fade-in-up -->
+{% endblock %}
+
+{% block js_extra %}
+<script>
+const ventes7jData = {{ ventes_7j_json|safe }};
+const labels7jData = {{ labels_7j_json|safe }};
+const ventes6mData = {{ ventes_6m_json|safe }};
+const labels6mData = {{ labels_6m_json|safe }};
+</script>
+{% endblock %}

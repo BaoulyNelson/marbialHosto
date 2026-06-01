@@ -1,0 +1,17 @@
+[
+  {
+    "model": "hospital.consultation",
+    "pk": 1,
+    "fields": {
+      "rendez_vous": 1,
+      "diagnostic": "Hypertension artérielle stable. Pas de complications décelées à ce stade.",
+      "traitement": "Amlodipine 5 mg — 1 comprimé par jour le matin. Régime hyposodé strict.",
+      "ordonnance": "Amlodipine 5 mg — boîte de 30 comprimés. Renouvellement sous 3 mois.",
+      "tension": "135/85 mmHg",
+      "temperature": "37.0",
+      "poids": "82.50",
+      "taille": "175.00",
+      "date_creation": "2025-06-05T09:45:00Z"
+    }
+  }
+]

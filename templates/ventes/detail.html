@@ -1,0 +1,133 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Vente {{ vente.numero }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'ventes:liste' %}">Ventes</a></li>
+<li class="breadcrumb-item active">{{ vente.numero }}</li>
+{% endblock %}
+
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Vente {{ vente.numero }}</h1>
+    <p class="page-subtitle">{{ vente.date_vente|date:"d F Y à H:i" }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'ventes:recu' vente.pk %}" target="_blank" class="btn btn-outline-success rounded-3 px-3">
+      <i class="bi bi-printer me-2"></i>Imprimer reçu
+    </a>
+    {% if vente.statut == 'validee' and perms_pharmacie.peut_annuler_ventes %}
+    <a href="{% url 'ventes:annuler' vente.pk %}" class="btn btn-outline-danger rounded-3 px-3">
+      <i class="bi bi-x-circle me-2"></i>Annuler
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <!-- Lignes de vente -->
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-list-ul me-2"></i>Articles vendus</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th>Médicament</th>
+                <th class="text-center">Qté</th>
+                <th class="text-end">Prix unitaire</th>
+                <th class="text-end">Remise</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ligne in lignes %}
+              <tr>
+                <td>
+                  <a href="{% url 'medicaments:detail' ligne.medicament.pk %}" class="fw-600 text-vert">{{ ligne.medicament.denomination }}</a>
+                  <br><small class="text-muted">{{ ligne.medicament.dosage }} · Lot: {{ ligne.lot.numero_lot|default:"-" }}</small>
+                  {% if ligne.est_prescrit %}<span class="badge bg-info-subtle text-info ms-1 small">Ordonnance</span>{% endif %}
+                </td>
+                <td class="text-center fw-bold">{{ ligne.quantite }}</td>
+                <td class="text-end font-mono">{{ ligne.prix_unitaire_ht|floatformat:2 }} G</td>
+                <td class="text-end">{% if ligne.remise_ligne > 0 %}{{ ligne.remise_ligne|floatformat:1 }}%{% else %}-{% endif %}</td>
+                <td class="text-end fw-bold font-mono">{{ ligne.montant_total|floatformat:2 }} G</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="4" class="text-end fw-600">Sous-total HT</td>
+                <td class="text-end font-mono">{{ vente.montant_ht|floatformat:2 }} G</td>
+              </tr>
+              {% if vente.montant_tva > 0 %}
+              <tr>
+                <td colspan="4" class="text-end">TVA</td>
+                <td class="text-end font-mono">{{ vente.montant_tva|floatformat:2 }} G</td>
+              </tr>
+              {% endif %}
+              {% if vente.remise_montant > 0 %}
+              <tr class="text-danger">
+                <td colspan="4" class="text-end">Remise ({{ vente.remise_pourcentage|floatformat:1 }}%)</td>
+                <td class="text-end font-mono">-{{ vente.remise_montant|floatformat:2 }} G</td>
+              </tr>
+              {% endif %}
+              <tr class="fw-bold">
+                <td colspan="4" class="text-end fs-6">TOTAL TTC</td>
+                <td class="text-end font-mono fs-6 text-vert">{{ vente.montant_total|floatformat:2 }} G</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <!-- Infos vente -->
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-info-circle me-2"></i>Informations</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted fw-500">Statut</td><td><span class="badge-statut badge-{{ vente.statut }}">{{ vente.get_statut_display }}</span></td></tr>
+          <tr><td class="text-muted fw-500">Client</td><td>{{ vente.client.nom_complet|default:"Client comptoir" }}</td></tr>
+          <tr><td class="text-muted fw-500">Vendeur</td><td>{{ vente.vendeur.get_full_name|default:"-" }}</td></tr>
+          <tr><td class="text-muted fw-500">Mode paiement</td><td>{{ vente.get_mode_paiement_display }}</td></tr>
+          <tr><td class="text-muted fw-500">Montant payé</td><td class="font-mono fw-bold">{{ vente.montant_paye|floatformat:2 }} G</td></tr>
+          {% if vente.monnaie_rendue > 0 %}
+          <tr><td class="text-muted fw-500">Monnaie rendue</td><td class="font-mono text-success fw-bold">{{ vente.monnaie_rendue|floatformat:2 }} G</td></tr>
+          {% endif %}
+          {% if vente.ordonnance %}
+          <tr><td class="text-muted fw-500">Ordonnance</td><td>{{ vente.ordonnance.numero }}</td></tr>
+          {% endif %}
+          {% if vente.notes %}
+          <tr><td class="text-muted fw-500">Notes</td><td>{{ vente.notes }}</td></tr>
+          {% endif %}
+          {% if vente.motif_annulation %}
+          <tr><td class="text-muted fw-500">Motif annul.</td><td class="text-danger">{{ vente.motif_annulation }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    {% if vente.client %}
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-person me-2"></i>Client</div>
+      <div class="card-body">
+        <div class="fw-700 mb-1">{{ vente.client.nom_complet }}</div>
+        {% if vente.client.telephone %}<div class="text-muted small"><i class="bi bi-phone me-1"></i>{{ vente.client.telephone }}</div>{% endif %}
+        {% if vente.client.numero_assurance %}<div class="text-muted small mt-1"><i class="bi bi-shield-check me-1"></i>{{ vente.client.compagnie_assurance }} ({{ vente.client.taux_couverture }}%)</div>{% endif %}
+        <div class="mt-3">
+          <a href="{% url 'clients:detail' vente.client.pk %}" class="btn btn-sm btn-ph-outline rounded-3 w-100">
+            <i class="bi bi-person-lines-fill me-1"></i>Voir profil client
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}

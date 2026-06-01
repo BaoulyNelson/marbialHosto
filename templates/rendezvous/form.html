@@ -1,0 +1,78 @@
+{% extends 'base_hospital.html' %} {% block title %}{{ titre }}{% endblock %} 
+{% block page_title %}{{ titre }}{% endblock %} {% block nav_rdv %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>
+    <i class="bi bi-calendar-plus me-2" style="color: var(--red)"></i>{{ titre }}
+  </h2>
+  <a href="{% url 'hospital:rdv_liste' %}" class="btn-rouge-outline">Retour</a>
+</div>
+
+<div class="card-marbialHosto" >
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label"
+          >{{ form.patient.label }}
+          <span style="color: var(--red)">*</span></label
+        >
+        {{ form.patient }} {% if form.patient.errors %}
+        <div class="text-danger small mt-1">{{ form.patient.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"
+          >{{ form.medecin.label }}
+          <span style="color: var(--red)">*</span></label
+        >
+        {{ form.medecin }} {% if form.medecin.errors %}
+        <div class="text-danger small mt-1">{{ form.medecin.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.clinique.label }}</label>
+        {{ form.clinique }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"
+          >{{ form.date_heure.label }}
+          <span style="color: var(--red)">*</span></label
+        >
+        {{ form.date_heure }} {% if form.date_heure.errors %}
+        <div class="text-danger small mt-1">{{ form.date_heure.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.statut.label }}</label>
+        {{ form.statut }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.urgence.label }}</label>
+        {{ form.urgence }}
+      </div>
+      <div class="col-12">
+        <label class="form-label"
+          >{{ form.motif.label }}
+          <span style="color: var(--red)">*</span></label
+        >
+        {{ form.motif }} {% if form.motif.errors %}
+        <div class="text-danger small mt-1">{{ form.motif.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.notes.label }}</label>
+        {{ form.notes }}
+      </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn-rouge">
+        <i class="bi bi-save me-1"></i>Enregistrer
+      </button>
+      <a href="{% url 'hospital:rdv_liste' %}" class="btn-rouge-outline"
+        >Annuler</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}

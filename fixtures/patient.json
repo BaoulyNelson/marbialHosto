@@ -1,0 +1,40 @@
+[
+  {
+    "model": "hospital.patient",
+    "pk": 1,
+    "fields": {
+      "utilisateur": null,
+      "numero_dossier": "PAT-20250601-0001",
+      "date_naissance": "1985-04-22",
+      "sexe": "M",
+      "groupe_sanguin": "O+",
+      "adresse": "17, Rue Capois, Port-au-Prince, Haïti",
+      "telephone": "+509 3600-1111",
+      "contact_urgence_nom": "Marie Jean",
+      "contact_urgence_tel": "+509 3600-2222",
+      "allergies": "Pénicilline",
+      "antecedents": "Hypertension artérielle diagnostiquée en 2018.",
+      "actif": true,
+      "date_creation": "2025-06-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "hospital.patient",
+    "pk": 2,
+    "fields": {
+      "utilisateur": null,
+      "numero_dossier": "PAT-20250601-0002",
+      "date_naissance": "1993-11-07",
+      "sexe": "F",
+      "groupe_sanguin": "A+",
+      "adresse": "88, Impasse Flamboyant, Delmas, Haïti",
+      "telephone": "+509 3700-3333",
+      "contact_urgence_nom": "Paul Duval",
+      "contact_urgence_tel": "+509 3700-4444",
+      "allergies": "",
+      "antecedents": "Asthme léger depuis l'enfance.",
+      "actif": true,
+      "date_creation": "2025-06-01T11:30:00Z"
+    }
+  }
+]

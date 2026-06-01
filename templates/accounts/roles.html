@@ -1,0 +1,55 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Rôles{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Rôles</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-shield-lock text-vert me-2"></i>Rôles et permissions</h1></div>
+  <a href="{% url 'accounts:creer_role' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Nouveau rôle</a>
+</div>
+<div class="row g-3">
+  {% for role in roles %}
+  <div class="col-12 col-md-12">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <span class="fw-700">{{ role.nom }}</span>
+          <span class="badge bg-secondary ms-2 font-mono" style="font-size:.7rem">{{ role.code }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-light text-dark">{{ role.nb_utilisateurs }} employé{{ role.nb_utilisateurs|pluralize }}</span>
+          <a href="{% url 'accounts:modifier_role' role.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if role.description %}<p class="text-muted small mb-3">{{ role.description }}</p>{% endif %}
+        <div class="row g-1">
+          {% for attr, label in role_permissions %}
+          <div class="col-6">
+            <span class="{% if role|get_attr:attr %}text-success{% else %}text-muted{% endif %} small">
+              <i class="bi bi-{% if role|get_attr:attr %}check-circle-fill{% else %}x-circle{% endif %} me-1"></i>{{ label }}
+            </span>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            {% if role.peut_vendre %}<span class="badge bg-success-subtle text-success me-1 mb-1">Ventes</span>{% endif %}
+            {% if role.peut_gerer_stock %}<span class="badge bg-primary-subtle text-primary me-1 mb-1">Stock</span>{% endif %}
+            {% if role.peut_gerer_achats %}<span class="badge bg-warning-subtle text-warning me-1 mb-1">Achats</span>{% endif %}
+            {% if role.peut_voir_rapports %}<span class="badge bg-info-subtle text-info me-1 mb-1">Rapports</span>{% endif %}
+            {% if role.peut_gerer_employes %}<span class="badge bg-secondary-subtle text-secondary me-1 mb-1">Employés</span>{% endif %}
+            {% if role.peut_gerer_parametres %}<span class="badge bg-dark-subtle text-dark me-1 mb-1">Paramètres</span>{% endif %}
+            {% if role.peut_voir_caisse %}<span class="badge bg-success-subtle text-success me-1 mb-1">Caisse</span>{% endif %}
+            {% if role.peut_annuler_ventes %}<span class="badge bg-danger-subtle text-danger me-1 mb-1">Annulations</span>{% endif %}
+            {% if role.peut_appliquer_remises %}<span class="badge bg-orange-subtle text-orange me-1 mb-1">Remises</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card p-5 text-center text-muted"><i class="bi bi-shield-lock fs-1 d-block mb-3 opacity-25"></i>Aucun rôle défini</div></div>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

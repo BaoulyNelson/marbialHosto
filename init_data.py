@@ -9,8 +9,14 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "marbialHosto.settings")
 django.setup()
 
-from accounts.models import CustomUser
-from hospital.models import Clinique, Specialite, Medecin, Patient, Personnel
+from application.accounts.models import CustomUser
+from application.hospital.models import (
+    Clinique,
+    Specialite,
+    Medecin,
+    Patient,
+    Personnel,
+)
 from datetime import date
 
 print("=" * 50)
@@ -18,8 +24,8 @@ print("  marbialHosto — Initialisation des données")
 print("=" * 50)
 
 # ── 1. Superuser admin ─────────────────────────────────
-if not CustomUser.objects.filter(username="admin").exists():
-    admin = CustomUser.objects.create_superuser(
+if not Utilisateur.objects.filter(username="admin").exists():
+    admin = Utilisateur.objects.create_superuser(
         username="admin",
         email="admin@marbialHosto.ht",
         password="Admin@1234",
@@ -105,8 +111,8 @@ medecins_data = [
     },
 ]
 for d in medecins_data:
-    if not CustomUser.objects.filter(username=d["username"]).exists():
-        user = CustomUser.objects.create_user(
+    if not Utilisateur.objects.filter(username=d["username"]).exists():
+        user = Utilisateur.objects.create_user(
             username=d["username"],
             password="Medecin@1234",
             first_name=d["first_name"],
@@ -158,8 +164,8 @@ patients_data = [
     },
 ]
 for p in patients_data:
-    if not CustomUser.objects.filter(username=p["username"]).exists():
-        user = CustomUser.objects.create_user(
+    if not Utilisateur.objects.filter(username=p["username"]).exists():
+        user = Utilisateur.objects.create_user(
             username=p["username"],
             password="Patient@1234",
             first_name=p["first_name"],
@@ -180,8 +186,8 @@ for p in patients_data:
         )
 
 # ── 6. Personnel ───────────────────────────────────────
-if not CustomUser.objects.filter(username="infirmiere_anne").exists():
-    user = CustomUser.objects.create_user(
+if not Utilisateur.objects.filter(username="infirmiere_anne").exists():
+    user = Utilisateur.objects.create_user(
         username="infirmiere_anne",
         password="Personnel@1234",
         first_name="Anne",

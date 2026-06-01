@@ -1,0 +1,134 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Ventes{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Ventes</li>{% endblock %}
+
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="bi bi-receipt text-vert me-2"></i>Ventes</h1>
+    <p class="page-subtitle">Historique et gestion des ventes</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'rapports:export_ventes' %}" class="btn btn-outline-success rounded-3 px-3">
+      <i class="bi bi-file-earmark-excel me-1"></i>Exporter
+    </a>
+    <a href="{% url 'ventes:pos' %}" class="btn btn-ph-primary rounded-3 px-4">
+      <i class="bi bi-cart-plus me-2"></i>Nouvelle vente
+    </a>
+  </div>
+</div>
+
+<!-- Statistiques -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,0.08)">
+      <div class="stat-icon mb-2"><i class="bi bi-currency-dollar"></i></div>
+      <div class="stat-value">{{ totaux.ca_total|default:0|floatformat:0|intcomma }} G</div>
+      <div class="stat-label">CA Total (filtre)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,0.08)">
+      <div class="stat-icon mb-2" style="background:rgba(37,99,235,0.1);color:#2563eb"><i class="bi bi-receipt"></i></div>
+      <div class="stat-value">{{ totaux.nb_ventes|default:0 }}</div>
+      <div class="stat-label">Nombre de ventes</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-3">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Rechercher N° ou client..." value="{{ q }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="statut" class="form-select form-select-sm" data-auto-submit>
+        <option value="">Tous statuts</option>
+        {% for code, label in statuts %}<option value="{{ code }}" {% if statut == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="mode_paiement" class="form-select form-select-sm" data-auto-submit>
+        <option value="">Tous modes</option>
+        {% for code, label in modes_paiement %}<option value="{{ code }}" {% if mode_paiement == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <input type="date" name="date_debut" class="form-control form-control-sm" value="{{ date_debut }}" placeholder="Du">
+    </div>
+    <div class="col-6 col-md-2">
+      <input type="date" name="date_fin" class="form-control form-control-sm" value="{{ date_fin }}" placeholder="Au">
+    </div>
+    <div class="col-12 col-md-1">
+      <button type="submit" class="btn btn-ph-primary btn-sm w-100"><i class="bi bi-funnel"></i></button>
+    </div>
+  </form>
+</div>
+
+<!-- Tableau -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>N° Vente</th>
+            <th>Date</th>
+            <th>Client</th>
+            <th>Vendeur</th>
+            <th class="text-center">Articles</th>
+            <th class="text-end">Montant</th>
+            <th>Paiement</th>
+            <th class="text-center">Statut</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vente in ventes %}
+          <tr>
+            <td><a href="{% url 'ventes:detail' vente.pk %}" class="fw-600 text-vert">{{ vente.numero }}</a></td>
+            <td><span class="small">{{ vente.date_vente|date:"d/m/Y" }}<br><span class="text-muted">{{ vente.date_vente|date:"H:i" }}</span></span></td>
+            <td>{{ vente.client.nom_complet|default:"Comptoir" }}</td>
+            <td>{{ vente.vendeur.get_full_name|default:"-" }}</td>
+            <td class="text-center"><span class="badge bg-secondary">{{ vente.nombre_articles }}</span></td>
+            <td class="text-end fw-bold font-mono">{{ vente.montant_total|floatformat:2 }} G</td>
+            <td><span class="badge bg-light text-dark">{{ vente.get_mode_paiement_display }}</span></td>
+            <td class="text-center">
+              <span class="badge-statut badge-{{ vente.statut }}">{{ vente.get_statut_display }}</span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center">
+                <a href="{% url 'ventes:detail' vente.pk %}" class="btn btn-sm btn-outline-secondary" title="Détail"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'ventes:recu' vente.pk %}" class="btn btn-sm btn-outline-success" title="Reçu" target="_blank"><i class="bi bi-printer"></i></a>
+                {% if vente.statut == 'validee' and perms_pharmacie.peut_annuler_ventes %}
+                <a href="{% url 'ventes:annuler' vente.pk %}" class="btn btn-sm btn-outline-danger" title="Annuler"><i class="bi bi-x-circle"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-5">
+            <i class="bi bi-receipt fs-1 d-block mb-3 opacity-25"></i>Aucune vente trouvée
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if ventes.has_other_pages %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if ventes.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ ventes.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if statut %}&statut={{ statut }}{% endif %}">‹</a></li>{% endif %}
+        <li class="page-item disabled"><a class="page-link">{{ ventes.number }} / {{ ventes.paginator.num_pages }}</a></li>
+        {% if ventes.has_next %}<li class="page-item"><a class="page-link" href="?page={{ ventes.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if statut %}&statut={{ statut }}{% endif %}">›</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

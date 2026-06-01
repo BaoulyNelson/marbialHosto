@@ -1,0 +1,26 @@
+[
+  {
+    "model": "hospital.compteurinterne",
+    "pk": 1,
+    "fields": {
+      "cle": "MED",
+      "valeur": 2
+    }
+  },
+  {
+    "model": "hospital.compteurinterne",
+    "pk": 2,
+    "fields": {
+      "cle": "PER",
+      "valeur": 3
+    }
+  },
+  {
+    "model": "hospital.compteurinterne",
+    "pk": 3,
+    "fields": {
+      "cle": "PAT-20250601",
+      "valeur": 2
+    }
+  }
+]

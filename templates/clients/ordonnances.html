@@ -1,0 +1,56 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Ordonnances{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'clients:liste' %}">Clients</a></li>
+<li class="breadcrumb-item active">Ordonnances</li>
+{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-file-medical text-vert me-2"></i>Ordonnances</h1></div>
+  <a href="{% url 'clients:creer_ordonnance' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Nouvelle ordonnance</a>
+</div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2">
+    <div class="col-md-5"><input type="text" name="q" class="form-control form-control-sm" placeholder="N° ordonnance, patient, médecin..." value="{{ q }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4"><i class="bi bi-search me-1"></i>Rechercher</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>N° Ordonnance</th><th>Patient</th><th>Médecin</th><th>Date</th><th>Expiration</th><th class="text-center">Statut</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+          {% for o in ordonnances %}
+          <tr>
+            <td><a href="{% url 'clients:detail_ordonnance' o.pk %}" class="fw-600 text-vert">{{ o.numero }}</a></td>
+            <td><a href="{% url 'clients:detail' o.client.pk %}">{{ o.client.nom_complet }}</a></td>
+            <td>{{ o.medecin }}{% if o.specialite_medecin %}<br><small class="text-muted">{{ o.specialite_medecin }}</small>{% endif %}</td>
+            <td>{{ o.date_prescription|date:"d/m/Y" }}</td>
+            <td>
+              {% if o.date_expiration %}
+                <span class="{% if o.est_expiree %}text-danger fw-bold{% endif %}">{{ o.date_expiration|date:"d/m/Y" }}</span>
+                {% if o.est_expiree %}<br><small class="text-danger">Expirée</small>{% endif %}
+              {% else %}-{% endif %}
+            </td>
+            <td class="text-center"><span class="badge-statut badge-{% if o.statut == 'traitee' %}ok{% elif o.statut == 'en_cours' %}info{% elif o.statut == 'expiree' %}danger{% else %}warning{% endif %}">{{ o.get_statut_display }}</span></td>
+            <td class="text-center"><a href="{% url 'clients:detail_ordonnance' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-file-medical fs-1 d-block mb-3 opacity-25"></i>Aucune ordonnance</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if ordonnances.has_other_pages %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm justify-content-center mb-0">
+    {% if ordonnances.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ ordonnances.previous_page_number }}">‹</a></li>{% endif %}
+    <li class="page-item disabled"><a class="page-link">{{ ordonnances.number }}/{{ ordonnances.paginator.num_pages }}</a></li>
+    {% if ordonnances.has_next %}<li class="page-item"><a class="page-link" href="?page={{ ordonnances.next_page_number }}">›</a></li>{% endif %}
+  </ul></nav></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

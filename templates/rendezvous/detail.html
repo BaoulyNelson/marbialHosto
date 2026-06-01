@@ -1,0 +1,305 @@
+{% extends 'base_hospital.html' %} {% block title %}Détail RDV{% endblock %} 
+{% block page_title %}Détail rendez-vous{% endblock %} 
+{% block nav_rdv %}active{% endblock %} {% block content %}
+<div class="page-header">
+  <h2>
+    <i class="bi bi-calendar-event me-2" style="color: var(--red)"></i
+    >Rendez-vous #{{ rdv.pk }}
+  </h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'hospital:rdv_modifier' rdv.pk %}" class="btn-rouge-outline"
+      ><i class="bi bi-pencil me-1"></i>Modifier</a
+    >
+    <a href="{% url 'hospital:rdv_liste' %}" class="btn-rouge-outline"
+      >Retour</a
+    >
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Infos RDV -->
+  <div class="col-lg-5">
+    <div class="card-marbialHosto mb-3">
+      <h6 class="fw-bold mb-3" style="color: var(--red)">
+        <i class="bi bi-info-circle me-1"></i>Informations du rendez-vous
+      </h6>
+      <div style="font-size: 0.85rem">
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Patient</div>
+          <div class="col-7 fw-bold">
+            <a
+              href="{% url 'hospital:patient_detail' rdv.patient.pk %}"
+              style="color: var(--red); text-decoration: none"
+              >{{ rdv.patient }}</a
+            >
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Médecin</div>
+          <div class="col-7 fw-bold">{{ rdv.medecin.nom_complet }}</div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Clinique</div>
+          <div class="col-7">{{ rdv.clinique|default:"—" }}</div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Date & heure</div>
+          <div class="col-7 fw-bold">
+            {{ rdv.date_heure|date:"d/m/Y à H:i" }}
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Statut</div>
+          <div class="col-7">
+            <span class="badge-statut badge-{{ rdv.statut }}"
+              >{{ rdv.get_statut_display }}</span
+            >
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Urgence</div>
+          <div class="col-7">
+            <span class="badge-statut badge-{{ rdv.urgence }}"
+              >{{ rdv.get_urgence_display }}</span
+            >
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-5" style="color: #7f8c8d">Créé par</div>
+          <div class="col-7">{{ rdv.cree_par|default:"—" }}</div>
+        </div>
+        <hr />
+        <p
+          style="color: #7f8c8d; font-size: 0.8rem; font-weight: 600"
+          class="mb-1"
+        >
+          Motif
+        </p>
+        <p style="font-size: 0.85rem">{{ rdv.motif }}</p>
+        {% if rdv.notes %}
+        <p
+          style="color: #7f8c8d; font-size: 0.8rem; font-weight: 600"
+          class="mb-1 mt-2"
+        >
+          Notes
+        </p>
+        <p style="font-size: 0.85rem">{{ rdv.notes }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Consultation -->
+  <div class="col-lg-7">
+    {% if consultation %}
+    <!-- Consultation existante -->
+    <div class="card-marbialHosto">
+      <h6 class="fw-bold mb-3" style="color: var(--red)">
+        <i class="bi bi-clipboard2-pulse me-1"></i>Dossier de consultation
+      </h6>
+      <div class="row g-3" style="font-size: 0.85rem">
+        <div class="col-md-4">
+          <div
+            style="
+              background: #fef2f2;
+              border-radius: 9px;
+              padding: 12px;
+              text-align: center;
+            "
+          >
+            <div style="color: #7f8c8d; font-size: 0.72rem; font-weight: 600">
+              Tension
+            </div>
+            <div class="fw-bold" style="font-size: 1rem; color: var(--red)">
+              {{ consultation.tension|default:"—" }}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div
+            style="
+              background: #fef2f2;
+              border-radius: 9px;
+              padding: 12px;
+              text-align: center;
+            "
+          >
+            <div style="color: #7f8c8d; font-size: 0.72rem; font-weight: 600">
+              Température
+            </div>
+            <div class="fw-bold" style="font-size: 1rem; color: var(--red)">
+              {{ consultation.temperature|default:"—" }}
+          {% if consultation.temperature %}°C{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div
+            style="
+              background: #fef2f2;
+              border-radius: 9px;
+              padding: 12px;
+              text-align: center;
+            "
+          >
+            <div style="color: #7f8c8d; font-size: 0.72rem; font-weight: 600">
+              Poids / Taille
+            </div>
+            <div class="fw-bold" style="font-size: 0.88rem; color: var(--red)">
+              {{ consultation.poids|default:"—" }}kg / 
+              {{ consultation.taille|default:"—" }}cm
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <p
+            style="color: #7f8c8d; font-size: 0.78rem; font-weight: 600"
+            class="mb-1"
+          >
+            Diagnostic
+          </p>
+          <div
+            style="
+              background: #f8f9fa;
+              border-radius: 8px;
+              padding: 12px;
+              font-size: 0.85rem;
+            "
+          >
+            {{ consultation.diagnostic }}
+          </div>
+        </div>
+        <div class="col-12">
+          <p
+            style="color: #7f8c8d; font-size: 0.78rem; font-weight: 600"
+            class="mb-1"
+          >
+            Traitement prescrit
+          </p>
+          <div
+            style="
+              background: #f8f9fa;
+              border-radius: 8px;
+              padding: 12px;
+              font-size: 0.85rem;
+            "
+          >
+            {{ consultation.traitement }}
+          </div>
+        </div>
+        {% if consultation.ordonnance %}
+        <div class="col-12">
+          <p
+            style="color: #7f8c8d; font-size: 0.78rem; font-weight: 600"
+            class="mb-1"
+          >
+            Ordonnance
+          </p>
+          <div
+            style="
+              background: #f8f9fa;
+              border-radius: 8px;
+              padding: 12px;
+              font-size: 0.85rem;
+              white-space: pre-line;
+            "
+          >
+            {{ consultation.ordonnance }}
+          </div>
+        </div>
+        {% endif %}
+        <div class="col-12" style="color: #7f8c8d; font-size: 0.75rem">
+          Enregistrée le {{ consultation.date_creation|date:"d/m/Y à H:i" }}
+        </div>
+      </div>
+    </div>
+
+    {% elif form_consultation %}
+    <!-- Formulaire nouvelle consultation -->
+    <div class="card-marbialHosto">
+      <h6 class="fw-bold mb-3" style="color: var(--red)">
+        <i class="bi bi-clipboard2-plus me-1"></i>Enregistrer la consultation
+      </h6>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label"
+              >{{ form_consultation.tension.label }}</label
+            >
+            {{ form_consultation.tension }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label"
+              >{{ form_consultation.temperature.label }}</label
+            >
+            {{ form_consultation.temperature }}
+          </div>
+          <div class="col-md-4">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label"
+                  >{{ form_consultation.poids.label }}</label
+                >
+                {{ form_consultation.poids }}
+              </div>
+              <div class="col-6">
+                <label class="form-label"
+                  >{{ form_consultation.taille.label }}</label
+                >
+                {{ form_consultation.taille }}
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label"
+              >{{ form_consultation.diagnostic.label }}
+              <span style="color: var(--red)">*</span></label
+            >
+            {{ form_consultation.diagnostic }} 
+            {% if form_consultation.diagnostic.errors %}
+            <div class="text-danger small mt-1">
+              {{ form_consultation.diagnostic.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label"
+              >{{ form_consultation.traitement.label }}
+              <span style="color: var(--red)">*</span></label
+            >
+            {{ form_consultation.traitement }} 
+            {% if form_consultation.traitement.errors %}
+            <div class="text-danger small mt-1">
+              {{ form_consultation.traitement.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label"
+              >{{ form_consultation.ordonnance.label }}</label
+            >
+            {{ form_consultation.ordonnance }}
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn-rouge">
+            <i class="bi bi-save me-1"></i>Enregistrer la consultation
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% else %}
+    <div class="card-marbialHosto text-center py-4">
+      <i class="bi bi-clipboard2-x" style="font-size: 3rem; color: #ddd"></i>
+      <p class="mt-2" style="color: #7f8c8d; font-size: 0.88rem">
+        Consultation non encore enregistrée.<br />
+        {% if rdv.statut == 'termine' %}Ce rendez-vous est terminé.{% else
+        %}Seul le médecin peut enregistrer la consultation.{% endif %}
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

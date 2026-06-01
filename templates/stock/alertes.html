@@ -1,0 +1,29 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Alertes stock{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'stock:tableau' %}">Stock</a></li><li class="breadcrumb-item active">Alertes</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-bell-fill text-warning me-2"></i>Alertes de stock</h1></div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Type</th><th>Médicament</th><th>Message</th><th>Urgence</th><th>Date</th><th class="text-center">Action</th></tr></thead>
+      <tbody>
+        {% for alerte in alertes %}
+        <tr>
+          <td><span class="badge {% if alerte.type_alerte == 'rupture' %}bg-danger{% elif alerte.type_alerte == 'expire' %}bg-danger{% elif alerte.type_alerte == 'expiration_proche' %}bg-warning text-dark{% else %}bg-warning text-dark{% endif %}">{{ alerte.get_type_alerte_display }}</span></td>
+          <td><a href="{% url 'medicaments:detail' alerte.medicament.pk %}" class="fw-600 text-vert">{{ alerte.medicament.denomination }}</a></td>
+          <td>{{ alerte.message|truncatechars:60 }}</td>
+          <td><span class="badge {% if alerte.niveau_urgence == 'critique' %}bg-danger{% elif alerte.niveau_urgence == 'avertissement' %}bg-warning text-dark{% else %}bg-info{% endif %}">{{ alerte.get_niveau_urgence_display }}</span></td>
+          <td><small class="text-muted">{{ alerte.date_creation|date:"d/m/Y H:i" }}</small></td>
+          <td class="text-center"><a href="{% url 'stock:resoudre_alerte' alerte.pk %}" class="btn btn-sm btn-outline-success" title="Marquer résolue"><i class="bi bi-check-circle"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-check-circle-fill fs-1 text-success d-block mb-3"></i>Aucune alerte active</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

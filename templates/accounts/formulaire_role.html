@@ -1,0 +1,45 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:liste_roles' %}">Rôles</a></li>
+<li class="breadcrumb-item active">{{ titre }}</li>
+{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center fade-in-up">
+<div class="col-12 col-md-8">
+  <div class="card">
+    <div class="card-header fw-600"><i class="bi bi-shield-lock text-vert me-2"></i>{{ titre }}</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">{{ formulaire.nom.label_tag }}{{ formulaire.nom }}</div>
+          <div class="col-md-6">{{ formulaire.code.label_tag }}{{ formulaire.code }}</div>
+          <div class="col-12">{{ formulaire.description.label_tag }}{{ formulaire.description }}</div>
+        </div>
+        <h6 class="fw-700 mb-3 text-muted text-uppercase" style="font-size:.75rem;letter-spacing:.08em">Permissions</h6>
+        <div class="row g-2">
+          {% for field in formulaire %}
+            {% if field.field.widget.input_type == 'checkbox' and field.name != 'actif' %}
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0">
+                {{ field }}
+                <label class="form-check-label fw-500 ms-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              </div>
+            </div>
+            {% endif %}
+          {% endfor %}
+          <div class="col-12">
+            <div class="form-check p-3 rounded-3 border">{{ formulaire.actif }}<label class="form-check-label fw-500 ms-2" for="{{ formulaire.actif.id_for_label }}">Rôle actif</label></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>Enregistrer</button>
+          <a href="{% url 'accounts:liste_roles' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

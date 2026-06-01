@@ -1,0 +1,80 @@
+{% extends 'base_hospital.html' %} {% block title %}{{ titre }}{% endblock %} 
+{% block page_title %}{{ titre }}{% endblock %} {% block nav_patients %}active{% endblock %} {% block content %}
+<div class="page-header">
+  <h2>
+    <i class="bi bi-person-plus me-2" style="color: var(--red)"></i>{{ titre }}
+  </h2>
+  <a href="{% url 'hospital:patient_liste' %}" class="btn-rouge-outline"
+    >Retour</a
+  >
+</div>
+
+<div class="card-marbialHosto">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      {% comment %} <div class="col-md-6">
+        <label class="form-label">{{ form.numero_dossier.label }}</label>
+        {{ form.numero_dossier }} {% if form.numero_dossier.errors %}
+        <div class="text-danger small mt-1">
+          {{ form.numero_dossier.errors.0 }}
+        </div>
+        {% endif %}
+      </div> {% endcomment %}
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_naissance.label }}</label>
+        {{ form.date_naissance }} {% if form.date_naissance.errors %}
+        <div class="text-danger small mt-1">
+          {{ form.date_naissance.errors.0 }}
+        </div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.sexe.label }}</label>
+        {{ form.sexe }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.groupe_sanguin.label }}</label>
+        {{ form.groupe_sanguin }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.telephone.label }}</label>
+        {{ form.telephone }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.contact_urgence_nom.label }}</label>
+        {{ form.contact_urgence_nom }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.contact_urgence_tel.label }}</label>
+        {{ form.contact_urgence_tel }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.adresse.label }}</label>
+        {{ form.adresse }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.allergies.label }}</label>
+        {{ form.allergies }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.antecedents.label }}</label>
+        {{ form.antecedents }}
+      </div>
+      <div class="col-12 d-flex align-items-center gap-2">
+        {{ form.actif }}
+        <label class="form-label mb-0">{{ form.actif.label }}</label>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn-rouge">
+        <i class="bi bi-save me-1"></i>Enregistrer
+      </button>
+      <a href="{% url 'hospital:patient_liste' %}" class="btn-rouge-outline"
+        >Annuler</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}

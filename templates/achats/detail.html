@@ -1,0 +1,59 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Commande {{ commande.numero }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'achats:liste' %}">Achats</a></li><li class="breadcrumb-item active">{{ commande.numero }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title">Commande {{ commande.numero }}</h1><p class="page-subtitle">{{ commande.fournisseur.nom }}</p></div>
+  <div class="d-flex gap-2">
+    {% if commande.statut in 'brouillon,envoyee,partiellement_recue' %}
+    <a href="{% url 'achats:receptionner' commande.pk %}" class="btn btn-success rounded-3 px-4"><i class="bi bi-box-arrow-in-down me-2"></i>Réceptionner</a>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-list-ul me-2"></i>Articles commandés</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Médicament</th><th class="text-center">Commandé</th><th class="text-center">Reçu</th><th class="text-end">PU HT</th><th class="text-end">Total</th><th class="text-center">État</th></tr></thead>
+          <tbody>
+            {% for ligne in lignes %}
+            <tr>
+              <td><span class="fw-600">{{ ligne.medicament.denomination }}</span><br><small class="text-muted">{{ ligne.medicament.dosage }}</small></td>
+              <td class="text-center">{{ ligne.quantite_commandee }}</td>
+              <td class="text-center {% if ligne.est_completement_recu %}text-success fw-bold{% elif ligne.quantite_recue > 0 %}text-warning fw-bold{% endif %}">{{ ligne.quantite_recue }}</td>
+              <td class="text-end font-mono">{{ ligne.prix_unitaire_ht|floatformat:2 }} G</td>
+              <td class="text-end font-mono fw-bold">{{ ligne.montant_total|floatformat:2 }} G</td>
+              <td class="text-center">{% if ligne.est_completement_recu %}<span class="badge-statut badge-ok">Complet</span>{% elif ligne.quantite_recue > 0 %}<span class="badge-statut badge-warning">Partiel</span>{% else %}<span class="badge-statut badge-info">En attente</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light">
+            <tr><td colspan="4" class="text-end fw-700">TOTAL</td><td class="text-end font-mono fw-700 text-vert">{{ commande.montant_total|floatformat:2 }} G</td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-info-circle me-2"></i>Informations</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Statut</td><td><span class="badge-statut badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td></tr>
+          <tr><td class="text-muted">Fournisseur</td><td class="fw-600">{{ commande.fournisseur.nom }}</td></tr>
+          <tr><td class="text-muted">Date commande</td><td>{{ commande.date_commande|date:"d/m/Y" }}</td></tr>
+          <tr><td class="text-muted">Livraison prévue</td><td>{{ commande.date_livraison_prevue|date:"d/m/Y"|default:"-" }}</td></tr>
+          {% if commande.date_reception %}<tr><td class="text-muted">Date réception</td><td>{{ commande.date_reception|date:"d/m/Y" }}</td></tr>{% endif %}
+          <tr><td class="text-muted">Créée par</td><td>{{ commande.cree_par.get_full_name|default:"-" }}</td></tr>
+          {% if commande.notes %}<tr><td class="text-muted">Notes</td><td>{{ commande.notes }}</td></tr>{% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

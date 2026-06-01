@@ -111,3 +111,47 @@ dmypy.json
 
 # Pyre type checker
 .pyre/"client_secret_*.json" 
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+*.pyc
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/*.log
+logs/*.log.*
+
+# Migrations (optionnel — décommenter si nécessaire)
+# */migrations/*.py
+# !*/migrations/__init__.py
+

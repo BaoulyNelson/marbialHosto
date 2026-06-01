@@ -1,0 +1,63 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Fermer la session{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center fade-in-up">
+<div class="col-12 col-md-12">
+  <div class="card">
+    <div class="card-header fw-700"><i class="bi bi-lock text-vert me-2"></i>Fermer la session {{ session.numero }}</div>
+    <div class="card-body">
+      <div class="row g-3 mb-4">
+        <div class="col-6"><div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,.08)"><div class="stat-icon mb-1"><i class="bi bi-currency-dollar"></i></div><div class="stat-value">{{ session.total_ventes|floatformat:2 }} G</div><div class="stat-label">Total ventes</div></div></div>
+        <div class="col-6"><div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,.08)"><div class="stat-icon mb-1" style="background:rgba(37,99,235,.1);color:#2563eb"><i class="bi bi-receipt"></i></div><div class="stat-value">{{ session.nombre_transactions }}</div><div class="stat-label">Transactions</div></div></div>
+      </div>
+      <table class="table table-sm table-borderless mb-4">
+        <tr><td class="text-muted">Ouverture</td><td class="fw-600">{{ session.date_ouverture|date:"d/m/Y H:i" }}</td></tr>
+        <tr><td class="text-muted">Fond d'ouverture</td><td class="font-mono fw-600">{{ session.fond_ouverture|floatformat:2 }} G</td></tr>
+        <tr><td class="text-muted">Ventes espèces</td><td class="font-mono">{{ session.total_ventes_especes|floatformat:2 }} G</td></tr>
+        <tr class="fw-700"><td class="text-muted">Fond théorique attendu</td><td class="font-mono text-vert">{{ session.fond_ouverture|add:session.total_ventes_especes|floatformat:2 }} G</td></tr>
+      </table>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-600">Fond de fermeture compté (HTG) <span class="text-danger">*</span></label>
+          <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-cash"></i></span>
+            <input type="number" name="fond_fermeture" class="form-control font-mono" step="0.01" min="0" required placeholder="0.00" id="fondFermeture">
+            <span class="input-group-text">G</span>
+          </div>
+          <small class="text-muted">Comptez physiquement le contenu de la caisse</small>
+        </div>
+        <div class="alert alert-light rounded-3 mb-3" id="ecartDiv" style="display:none">
+          <div class="d-flex justify-content-between">
+            <span class="fw-600">Écart calculé :</span>
+            <span class="fw-700 font-mono" id="ecartVal">0.00 G</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-600">Notes de fermeture</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Observations éventuelles..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-warning w-100 py-3 rounded-3 fw-700"><i class="bi bi-lock me-2"></i>Confirmer la fermeture</button>
+        <a href="{% url 'caisse:tableau' %}" class="btn btn-light w-100 mt-2 rounded-3">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block js_extra %}
+<script>
+const fondTheorique = {{ session.fond_ouverture|add:session.total_ventes_especes }};
+document.getElementById('fondFermeture').addEventListener('input', function() {
+  const fermeture = parseFloat(this.value) || 0;
+  const ecart = fermeture - fondTheorique;
+  const div = document.getElementById('ecartDiv');
+  const val = document.getElementById('ecartVal');
+  div.style.display = 'block';
+  val.textContent = (ecart >= 0 ? '+' : '') + ecart.toFixed(2) + ' G';
+  val.className = 'fw-700 font-mono ' + (ecart === 0 ? 'text-success' : ecart > 0 ? 'text-warning' : 'text-danger');
+  div.className = 'alert rounded-3 mb-3 ' + (ecart === 0 ? 'alert-success' : 'alert-warning');
+});
+</script>
+{% endblock %}

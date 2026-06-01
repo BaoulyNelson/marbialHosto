@@ -1,0 +1,37 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Rapport Achats{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'rapports:tableau' %}">Rapports</a></li>
+<li class="breadcrumb-item active">Achats</li>
+{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-basket3 text-vert me-2"></i>Rapport des achats</h1></div>
+<div class="filtres-barre mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small fw-600">Date début</label><input type="date" name="date_debut" class="form-control form-control-sm" value="{{ date_debut }}"></div>
+    <div class="col-md-3"><label class="form-label small fw-600">Date fin</label><input type="date" name="date_fin" class="form-control form-control-sm" value="{{ date_fin }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4 mt-4"><i class="bi bi-funnel me-1"></i>Filtrer</button></div>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,.08)"><div class="stat-icon mb-2" style="background:rgba(37,99,235,.1);color:#2563eb"><i class="bi bi-basket3"></i></div><div class="stat-value">{{ totaux.nb|default:0 }}</div><div class="stat-label">Commandes</div></div></div>
+  <div class="col-md-4"><div class="stat-card" style="--card-color:#0f7a5a;--card-bg:rgba(15,122,90,.08)"><div class="stat-icon mb-2"><i class="bi bi-currency-dollar"></i></div><div class="stat-value">{{ totaux.total|default:0|floatformat:0|intcomma }} G</div><div class="stat-label">Montant total</div></div></div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>N° Commande</th><th>Fournisseur</th><th>Date</th><th class="text-end">Montant</th><th class="text-center">Statut</th></tr></thead>
+      <tbody>
+        {% for c in commandes %}
+        <tr><td><a href="{% url 'achats:detail' c.pk %}" class="fw-600 text-vert">{{ c.numero }}</a></td><td>{{ c.fournisseur.nom }}</td><td>{{ c.date_commande|date:"d/m/Y" }}</td><td class="text-end font-mono fw-bold">{{ c.montant_total|floatformat:2 }} G</td><td class="text-center"><span class="badge-statut badge-{{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucune commande sur cette période</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

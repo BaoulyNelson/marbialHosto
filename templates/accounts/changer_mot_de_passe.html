@@ -1,0 +1,21 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Changer mot de passe{% endblock %}
+{% block contenu %}
+<div class="fade-in-up row justify-content-center">
+<div class="col-12 col-md-12">
+  <div class="card">
+    <div class="card-header fw-700"><i class="bi bi-key text-vert me-2"></i>Changer le mot de passe</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">{{ formulaire.old_password.label_tag }}{{ formulaire.old_password }}{% if formulaire.old_password.errors %}<div class="invalid-feedback d-block">{{ formulaire.old_password.errors.0 }}</div>{% endif %}</div>
+        <div class="mb-3">{{ formulaire.new_password1.label_tag }}{{ formulaire.new_password1 }}</div>
+        <div class="mb-3">{{ formulaire.new_password2.label_tag }}{{ formulaire.new_password2 }}{% if formulaire.new_password2.errors %}<div class="invalid-feedback d-block">{{ formulaire.new_password2.errors.0 }}</div>{% endif %}</div>
+        <button type="submit" class="btn btn-ph-primary w-100 rounded-3 py-3 fw-600"><i class="bi bi-check-circle me-2"></i>Changer le mot de passe</button>
+        <a href="{% url 'accounts:profil' %}" class="btn btn-light w-100 mt-2 rounded-3">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

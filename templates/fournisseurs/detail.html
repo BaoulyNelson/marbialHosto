@@ -1,0 +1,45 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}{{ fournisseur.nom }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'fournisseurs:liste' %}">Fournisseurs</a></li><li class="breadcrumb-item active">{{ fournisseur.nom }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title">{{ fournisseur.nom }}</h1><p class="page-subtitle">{{ fournisseur.code }}</p></div>
+  <a href="{% url 'fournisseurs:modifier' fournisseur.pk %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-pencil me-2"></i>Modifier</a>
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-header fw-600">Contact</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Type</td><td>{{ fournisseur.get_type_fournisseur_display }}</td></tr>
+          <tr><td class="text-muted">Contact</td><td>{{ fournisseur.contact_principal|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Téléphone</td><td>{{ fournisseur.telephone|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Email</td><td>{{ fournisseur.email|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Adresse</td><td>{{ fournisseur.adresse|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Délai livr.</td><td>{{ fournisseur.delai_livraison }} jours</td></tr>
+          <tr><td class="text-muted">Remise hab.</td><td>{{ fournisseur.remise_habituelle }}%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-basket3 me-2"></i>Dernières commandes</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>N° Commande</th><th>Date</th><th class="text-end">Montant</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for c in commandes %}
+            <tr><td><a href="{% url 'achats:detail' c.pk %}" class="text-vert fw-600">{{ c.numero }}</a></td><td>{{ c.date_commande|date:"d/m/Y" }}</td><td class="text-end font-mono">{{ c.montant_total|floatformat:2 }} G</td><td><span class="badge-statut badge-{{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Aucune commande</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

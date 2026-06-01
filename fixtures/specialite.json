@@ -1,0 +1,34 @@
+[
+  {
+    "model": "hospital.specialite",
+    "pk": 1,
+    "fields": {
+      "nom": "Médecine générale",
+      "description": "Prise en charge globale du patient, prévention et orientation vers les spécialistes."
+    }
+  },
+  {
+    "model": "hospital.specialite",
+    "pk": 2,
+    "fields": {
+      "nom": "Cardiologie",
+      "description": "Diagnostic et traitement des maladies du cœur et du système cardiovasculaire."
+    }
+  },
+  {
+    "model": "hospital.specialite",
+    "pk": 3,
+    "fields": {
+      "nom": "Pédiatrie",
+      "description": "Médecine dédiée aux enfants de la naissance à l'adolescence."
+    }
+  },
+  {
+    "model": "hospital.specialite",
+    "pk": 4,
+    "fields": {
+      "nom": "Neurologie",
+      "description": "Traitement des maladies du système nerveux central et périphérique."
+    }
+  }
+]

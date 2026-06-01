@@ -1,0 +1,44 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Catégories{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'medicaments:liste' %}">Médicaments</a></li>
+<li class="breadcrumb-item active">Catégories</li>
+{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-tags text-vert me-2"></i>Catégories de médicaments</h1></div>
+  {% if perms_pharmacie.peut_gerer_stock %}
+  <a href="{% url 'medicaments:creer_categorie' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter</a>
+  {% endif %}
+</div>
+<div class="row g-3">
+  {% for cat in categories %}
+  <div class="col-12 col-md-4 col-lg-3">
+    <div class="card h-100" style="border-top: 3px solid {{ cat.couleur }}">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:44px;height:44px;background:{{ cat.couleur }}20;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:{{ cat.couleur }}">
+            <i class="{{ cat.icone }}"></i>
+          </div>
+          <div>
+            <div class="fw-700">{{ cat.nom }}</div>
+            <div class="text-muted small font-mono">{{ cat.code }}</div>
+          </div>
+        </div>
+        {% if cat.description %}<p class="text-muted small mb-3">{{ cat.description|truncatechars:60 }}</p>{% endif %}
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="badge bg-light text-dark">{{ cat.nombre_medicaments }} médicament{{ cat.nombre_medicaments|pluralize }}</span>
+          {% if perms_pharmacie.peut_gerer_stock %}
+          <a href="{% url 'medicaments:modifier_categorie' cat.pk %}" class="btn btn-sm btn-outline-secondary rounded-3"><i class="bi bi-pencil"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card p-5 text-center text-muted"><i class="bi bi-tags fs-1 d-block mb-3 opacity-25"></i>Aucune catégorie</div></div>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Inventaires{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'stock:tableau' %}">Stock</a></li><li class="breadcrumb-item active">Inventaires</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-clipboard-check text-vert me-2"></i>Inventaires</h1>
+  <a href="{% url 'stock:nouvel_inventaire' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Nouvel inventaire</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Référence</th><th>Description</th><th>Date début</th><th>Responsable</th><th class="text-center">Statut</th><th class="text-center">Actions</th></tr></thead>
+      <tbody>
+        {% for inv in inventaires %}
+        <tr>
+          <td><a href="{% url 'stock:inventaire_detail' inv.pk %}" class="fw-600 text-vert">{{ inv.reference }}</a></td>
+          <td>{{ inv.description|truncatechars:40|default:"-" }}</td>
+          <td>{{ inv.date_debut|date:"d/m/Y H:i" }}</td>
+          <td>{{ inv.responsable.get_full_name|default:"-" }}</td>
+          <td class="text-center"><span class="badge-statut badge-{% if inv.statut == 'valide' %}ok{% elif inv.statut == 'en_cours' %}info{% elif inv.statut == 'annule' %}danger{% else %}ok{% endif %}">{{ inv.get_statut_display }}</span></td>
+          <td class="text-center"><a href="{% url 'stock:inventaire_detail' inv.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-clipboard-check fs-1 d-block mb-3 opacity-25"></i>Aucun inventaire</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

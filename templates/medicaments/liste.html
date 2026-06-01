@@ -1,0 +1,66 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Médicaments{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Médicaments</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-capsule text-vert me-2"></i>Médicaments</h1><p class="page-subtitle">Catalogue des médicaments</p></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'medicaments:categories' %}" class="btn btn-outline-secondary rounded-3">Catégories</a>
+    {% if perms_pharmacie.peut_gerer_stock or perms_pharmacie.est_admin %}
+    <a href="{% url 'medicaments:creer' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter</a>
+    {% endif %}
+  </div>
+</div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Nom, DCI, code..." value="{{ q }}"></div>
+    <div class="col-6 col-md-2"><select name="categorie" class="form-select form-select-sm" data-auto-submit><option value="">Catégorie</option>{% for c in categories %}<option value="{{ c.pk }}" {% if categorie_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="stock" class="form-select form-select-sm" data-auto-submit><option value="">Tous stocks</option><option value="ok" {% if statut_stock == 'ok' %}selected{% endif %}>En stock</option><option value="faible" {% if statut_stock == 'faible' %}selected{% endif %}>Stock faible</option><option value="rupture" {% if statut_stock == 'rupture' %}selected{% endif %}>Rupture</option></select></div>
+    <div class="col-12 col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4"><i class="bi bi-search me-1"></i>Filtrer</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Code</th><th>Médicament</th><th>Catégorie</th><th>Forme</th><th class="text-center">Stock</th><th class="text-end">Prix Achat</th><th class="text-end">Prix Vente</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+          {% for med, stock in medicaments %}
+          <tr>
+            <td><span class="font-mono small text-muted">{{ med.code }}</span></td>
+            <td><a href="{% url 'medicaments:detail' med.pk %}" class="fw-600 text-vert">{{ med.denomination }}</a><br><small class="text-muted">{{ med.dosage }}</small></td>
+            <td>{% if med.categorie %}<span class="badge" style="background:{{ med.categorie.couleur }}20;color:{{ med.categorie.couleur }};border:1px solid {{ med.categorie.couleur }}40">{{ med.categorie.nom }}</span>{% endif %}</td>
+            <td><small>{{ med.forme.nom|default:"-" }}</small></td>
+            <td class="text-center">
+              {% if stock == 0 %}<span class="stock-badge-rupture">Rupture</span>
+              {% elif stock <= med.seuil_alerte %}<span class="stock-badge-faible">{{ stock }} (faible)</span>
+              {% else %}<span class="stock-badge-ok">{{ stock }}</span>{% endif %}
+            </td>
+            <td class="text-end font-mono small">{{ med.prix_achat|floatformat:2 }} G</td>
+            <td class="text-end font-mono fw-bold">{{ med.prix_vente|floatformat:2 }} G</td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center">
+                <a href="{% url 'medicaments:detail' med.pk %}" class="btn btn-sm btn-outline-secondary" title="Voir"><i class="bi bi-eye"></i></a>
+                {% if perms_pharmacie.peut_gerer_stock or perms_pharmacie.est_admin %}
+                <a href="{% url 'medicaments:modifier' med.pk %}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-capsule fs-1 d-block mb-3 opacity-25"></i>Aucun médicament trouvé</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if medicaments.has_other_pages %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm justify-content-center mb-0">
+    {% if medicaments.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ medicaments.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">‹</a></li>{% endif %}
+    <li class="page-item disabled"><a class="page-link">{{ medicaments.number }}/{{ medicaments.paginator.num_pages }}</a></li>
+    {% if medicaments.has_next %}<li class="page-item"><a class="page-link" href="?page={{ medicaments.next_page_number }}{% if q %}&q={{ q }}{% endif %}">›</a></li>{% endif %}
+  </ul></nav></div>{% endif %}
+</div></div>
+{% endblock %}

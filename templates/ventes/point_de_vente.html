@@ -1,0 +1,283 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Point de Vente{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Point de vente</li>{% endblock %}
+
+{% block contenu %}
+{% csrf_token %}
+
+{% if not session_caisse %}
+<div class="alert alert-info rounded-3 mb-3 py-2 d-flex align-items-center justify-content-between"
+     style="font-size:.85rem" id="bandeauCaisse">
+  <span>
+    <i class="bi bi-info-circle me-2"></i>
+    Pas de session de caisse ouverte — les ventes fonctionnent normalement.
+    Ouvrez une session uniquement si vous voulez <strong>suivre le fond en espèces</strong>.
+  </span>
+  <a href="{% url 'caisse:ouvrir' %}" class="btn btn-sm btn-outline-primary rounded-3 ms-3 flex-shrink-0">
+    <i class="bi bi-unlock me-1"></i>Ouvrir une session
+  </a>
+</div>
+{% endif %}
+
+<div id="posErreur" class="alert alert-danger rounded-3 mb-2 py-2" style="display:none;font-size:.875rem">
+  <i class="bi bi-exclamation-circle me-1"></i><span id="posErreurMsg"></span>
+</div>
+
+<div class="pos-layout">
+
+  <!-- ═══ GAUCHE : CATALOGUE ═══ -->
+  <div class="pos-produits">
+
+    <div class="pos-search">
+      <div class="d-flex gap-2 mb-2">
+        <select id="clientSelect" class="form-select form-select-sm" style="max-width:200px"
+                onchange="POS.clientId = this.value || null">
+          <option value="">Client comptoir</option>
+          {% for client in clients %}
+          <option value="{{ client.pk }}">{{ client.nom_complet }}</option>
+          {% endfor %}
+        </select>
+        <div class="input-group input-group-sm" style="max-width:220px">
+          <span class="input-group-text bg-white">Remise</span>
+          <input type="number" id="remiseInput" class="form-control" min="0" max="100" step="0.5" value="0"
+                 onchange="POS.remise=parseFloat(this.value)||0;POS.mettreAJourAffichage()">
+          <span class="input-group-text bg-white">%</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" id="posRecherche" class="form-control border-start-0"
+               placeholder="Rechercher un médicament (nom, code, code-barres)…"
+               autocomplete="off" autofocus>
+      </div>
+    </div>
+
+    <!-- Catégories — passent l'ID de catégorie -->
+    <div class="pos-categories">
+      {% for cat in categories %}
+      <button type="button" class="cat-btn"
+              onclick="POS.filtrerParCategorie({{ cat.pk }}, this)">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ cat.couleur }};margin-right:5px;vertical-align:middle"></span>{{ cat.nom }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="pos-resultats" id="posResultats">
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-search fs-1 d-block mb-3 opacity-20"></i>
+        <p class="mb-1 fw-500">Tapez un nom ou cliquez une catégorie</p>
+        <small>Minimum 2 caractères pour la recherche textuelle</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ DROITE : PANIER ═══ -->
+  <div class="pos-panier">
+
+    <div class="panier-header d-flex justify-content-between align-items-center">
+      <span>
+        <i class="bi bi-cart3 me-2 text-vert"></i>Panier
+        <span id="panierCompteur" class="badge rounded-pill ms-1" style="background:var(--ph-vert);font-size:.68rem">0</span>
+      </span>
+      <button class="btn btn-sm btn-outline-danger rounded-3 px-3" onclick="POS.viderPanier()">
+        <i class="bi bi-trash3 me-1"></i>Vider
+      </button>
+    </div>
+
+    <!-- ★ Zone articles — flex:1, toujours visible ★ -->
+    <div class="panier-lignes" id="panierLignes">
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-cart3 fs-1 d-block mb-2 opacity-20"></i>
+        <small>Panier vide</small>
+      </div>
+    </div>
+
+    <!-- Zone totaux + paiement -->
+    <div class="panier-total">
+      <div class="total-line"><span class="text-muted">Sous-total</span><span class="font-mono" id="panierSousTotal">0.00 G</span></div>
+      <div class="total-line"><span class="text-muted">Remise</span><span class="font-mono text-danger" id="panierRemise">-0.00 G</span></div>
+      <div class="total-line grand-total"><span>TOTAL</span><span id="panierTotal">0.00 G</span></div>
+
+      <div class="mt-3 mb-2">
+        <div class="fw-600 text-muted mb-2" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em">Mode de paiement</div>
+        <div class="d-flex gap-1 mb-2">
+          <button type="button" class="btn btn-sm flex-fill mode-pay-btn active" data-mode="especes" onclick="selectionnerMode('especes',this)">
+            <i class="bi bi-cash d-block mb-1 fs-5"></i><span style="font-size:.7rem">Espèces</span>
+          </button>
+          <button type="button" class="btn btn-sm flex-fill mode-pay-btn" data-mode="carte" onclick="selectionnerMode('carte',this)">
+            <i class="bi bi-credit-card d-block mb-1 fs-5"></i><span style="font-size:.7rem">Carte</span>
+          </button>
+          <button type="button" class="btn btn-sm flex-fill mode-pay-btn" data-mode="mobile_money" onclick="selectionnerMode('mobile_money',this)">
+            <i class="bi bi-phone d-block mb-1 fs-5"></i><span style="font-size:.7rem">Mobile</span>
+          </button>
+          <button type="button" class="btn btn-sm flex-fill mode-pay-btn" data-mode="assurance" onclick="selectionnerMode('assurance',this)">
+            <i class="bi bi-shield-check d-block mb-1 fs-5"></i><span style="font-size:.7rem">Assurance</span>
+          </button>
+        </div>
+        <select id="modePaiement" class="form-select form-select-sm mb-2">
+          <option value="especes">💵 Espèces</option>
+          <option value="carte">💳 Carte bancaire</option>
+          <option value="mobile_money">📱 Mobile Money</option>
+          <option value="cheque">📄 Chèque</option>
+          <option value="assurance">🏥 Assurance</option>
+          <option value="credit">📋 Crédit</option>
+          <option value="virement">🏦 Virement</option>
+        </select>
+      </div>
+
+      <div class="input-group input-group-sm mb-1">
+        <span class="input-group-text">Montant reçu</span>
+        <input type="number" id="montantPaye" class="form-control font-mono" step="0.01" min="0" placeholder="0.00" oninput="POS.calculerMonnaie()">
+        <span class="input-group-text">HTG</span>
+      </div>
+      <div class="d-flex justify-content-between px-1 mb-2">
+        <span class="text-muted small">Monnaie à rendre</span>
+        <span class="fw-bold font-mono text-success" id="monnaieRendue">0.00 G</span>
+      </div>
+
+      <textarea id="notesVente" class="form-control form-control-sm mb-2" rows="1" placeholder="Notes (optionnel)"></textarea>
+
+      <button id="btnValider" class="btn-valider-vente" onclick="POS.validerVente()">
+        <i class="bi bi-check-circle me-2"></i>Valider la vente
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ MODAL : Confirmer vidage du panier ═══ -->
+<div class="modal fade" id="modalViderPanier" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-body text-center p-4">
+        <div class="mb-3" style="width:60px;height:60px;background:#fee2e2;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;color:#ef4444">
+          <i class="bi bi-trash3"></i>
+        </div>
+        <h5 class="fw-700 mb-1">Vider le panier ?</h5>
+        <p class="text-muted small mb-4">Tous les articles seront supprimés.<br>Cette action est irréversible.</p>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light flex-fill rounded-3 fw-600" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger flex-fill rounded-3 fw-600" onclick="POS.confirmerViderPanier()">
+            <i class="bi bi-trash3 me-1"></i>Vider
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL : Succès vente ═══ -->
+<div class="modal fade" id="modalSuccesVente" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-body text-center p-5">
+        <div class="mb-4" style="width:72px;height:72px;background:#dcfce7;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;color:#16a34a">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <h4 class="fw-800 mb-1">Vente enregistrée !</h4>
+        <p class="text-muted mb-1">N° <strong id="succesNumero" class="text-vert"></strong></p>
+        <p class="text-muted mb-4">Total : <strong id="succesTotal" class="text-vert"></strong></p>
+        <div class="alert rounded-3 mb-4 py-2" style="background:#f0fdf4;border:1px solid #bbf7d0">
+          <div class="small fw-600 text-muted">Monnaie à rendre</div>
+          <div class="fs-2 fw-800 text-success" id="succesMonnaie">0.00 G</div>
+        </div>
+        <div class="d-flex gap-2 justify-content-center">
+          <a id="lienRecu" href="#" target="_blank" class="btn btn-ph-primary rounded-3 px-4 fw-600">
+            <i class="bi bi-printer me-2"></i>Imprimer le reçu
+          </a>
+          <button class="btn btn-light rounded-3 px-4 fw-600"
+                  onclick="bootstrap.Modal.getInstance(document.getElementById('modalSuccesVente')).hide()">
+            Nouvelle vente
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js_extra %}
+<style>
+.mode-pay-btn {
+  border: 1.5px solid var(--ph-gris-300); color: var(--ph-gris-600); background: white;
+  border-radius: 8px !important; padding: 6px 2px !important; text-align: center; transition: all .15s;
+}
+.mode-pay-btn:hover { border-color: var(--ph-vert); color: var(--ph-vert); background: var(--ph-vert-pale); }
+.mode-pay-btn.active { border-color: var(--ph-vert); background: var(--ph-vert); color: white; }
+</style>
+<script>
+function selectionnerMode(mode, btn) {
+  document.querySelectorAll('.mode-pay-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('modePaiement').value = mode;
+
+  // Le bandeau "pas de session" n'est pertinent que pour les espèces
+  const bandeau = document.getElementById('bandeauCaisse');
+  if (bandeau) {
+    bandeau.style.display = (mode === 'especes') ? '' : 'none';
+  }
+}
+
+/* ─── Surcharge mettreAJourAffichage : affiche les lignes correctement ─── */
+POS.mettreAJourAffichage = function() {
+  const lignesDiv = document.getElementById('panierLignes');
+  const compteur  = document.getElementById('panierCompteur');
+  if (!lignesDiv) return;
+
+  if (this.panier.length === 0) {
+    lignesDiv.innerHTML = `
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-cart3 fs-1 d-block mb-2 opacity-20"></i>
+        <small>Panier vide</small>
+      </div>`;
+  } else {
+    lignesDiv.innerHTML = this.panier.map((l, i) => `
+      <div class="panier-ligne">
+        <div class="flex-grow-1 overflow-hidden me-2">
+          <div class="ligne-nom text-truncate">${l.denomination}</div>
+          <div class="ligne-dosage">${l.dosage || ''}</div>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button class="btn btn-sm btn-outline-secondary px-2 py-0 lh-1"
+                  style="min-width:26px;font-size:1.1rem;line-height:1.6"
+                  onclick="POS.modifierQuantite(${i}, -1)">−</button>
+          <span class="font-mono fw-700 text-center" style="min-width:26px">${l.quantite}</span>
+          <button class="btn btn-sm btn-outline-secondary px-2 py-0 lh-1"
+                  style="min-width:26px;font-size:1.1rem;line-height:1.6"
+                  onclick="POS.modifierQuantite(${i}, 1)">+</button>
+        </div>
+        <div class="text-end flex-shrink-0 ms-2" style="min-width:72px">
+          <div class="fw-700 text-vert font-mono" style="font-size:.82rem">${(l.prix_unitaire * l.quantite).toFixed(2)} G</div>
+          <div class="text-muted" style="font-size:.68rem">${l.prix_unitaire.toFixed(2)} G/u</div>
+        </div>
+        <button class="btn btn-sm btn-link text-danger p-0 ms-1 flex-shrink-0"
+                onclick="POS.supprimerLigne(${i})" title="Retirer">
+          <i class="bi bi-x-lg" style="font-size:.75rem"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  const { sousTotal, remiseMontant, total } = this.calculerTotaux();
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set('panierSousTotal', sousTotal.toFixed(2) + ' G');
+  set('panierRemise', '-' + remiseMontant.toFixed(2) + ' G');
+  set('panierTotal', total.toFixed(2) + ' G');
+  if (compteur) compteur.textContent = this.panier.reduce((s, l) => s + l.quantite, 0);
+  this.calculerMonnaie();
+};
+
+/* Surcharge afficherErreur pour afficher dans la div dédiée */
+POS.afficherErreur = function(msg) {
+  const div = document.getElementById('posErreur');
+  const txt = document.getElementById('posErreurMsg');
+  if (div && txt) {
+    txt.textContent = msg;
+    div.style.display = 'block';
+    setTimeout(() => { div.style.display = 'none'; }, 5000);
+  } else { alert(msg); }
+};
+</script>
+{% endblock %}

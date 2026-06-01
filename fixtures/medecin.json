@@ -1,0 +1,32 @@
+[
+  {
+    "model": "hospital.medecin",
+    "pk": 1,
+    "fields": {
+      "utilisateur": null,
+      "matricule": "MED-000001",
+      "specialite": 1,
+      "clinique": 1,
+      "telephone": "+509 3100-0001",
+      "disponible": true,
+      "date_embauche": "2022-06-01",
+      "biographie": "Médecin généraliste avec 10 ans d'expérience en médecine communautaire.",
+      "date_creation": "2024-01-16T08:00:00Z"
+    }
+  },
+  {
+    "model": "hospital.medecin",
+    "pk": 2,
+    "fields": {
+      "utilisateur": null,
+      "matricule": "MED-000002",
+      "specialite": 2,
+      "clinique": 2,
+      "telephone": "+509 3100-0002",
+      "disponible": true,
+      "date_embauche": "2021-03-15",
+      "biographie": "Cardiologue interventionnel formé à Paris, spécialisé en insuffisance cardiaque.",
+      "date_creation": "2024-03-11T09:00:00Z"
+    }
+  }
+]

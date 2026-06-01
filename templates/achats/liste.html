@@ -1,0 +1,45 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Commandes d'achat{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Achats</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-basket3 text-vert me-2"></i>Commandes d'achat</h1></div>
+  <a href="{% url 'achats:creer' %}" class="btn btn-ph-primary rounded-3 px-4"><i class="bi bi-plus-circle me-2"></i>Nouvelle commande</a>
+</div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2">
+    <div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="N° commande, fournisseur..." value="{{ q }}"></div>
+    <div class="col-md-3"><select name="statut" class="form-select form-select-sm" data-auto-submit><option value="">Tous statuts</option>{% for code, label in statuts %}<option value="{{ code }}" {% if statut == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4"><i class="bi bi-search me-1"></i>Filtrer</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>N° Commande</th><th>Fournisseur</th><th>Date</th><th>Livraison prévue</th><th class="text-end">Total</th><th class="text-center">Statut</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+          {% for cmd in commandes %}
+          <tr>
+            <td><a href="{% url 'achats:detail' cmd.pk %}" class="fw-600 text-vert">{{ cmd.numero }}</a></td>
+            <td>{{ cmd.fournisseur.nom }}</td>
+            <td>{{ cmd.date_commande|date:"d/m/Y" }}</td>
+            <td>{{ cmd.date_livraison_prevue|date:"d/m/Y"|default:"-" }}</td>
+            <td class="text-end font-mono fw-bold">{{ cmd.montant_total|floatformat:2 }} G</td>
+            <td class="text-center"><span class="badge-statut badge-{{ cmd.statut }}">{{ cmd.get_statut_display }}</span></td>
+            <td class="text-center">
+              <a href="{% url 'achats:detail' cmd.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+              {% if cmd.statut in 'envoyee,partiellement_recue' %}<a href="{% url 'achats:receptionner' cmd.pk %}" class="btn btn-sm btn-outline-success" title="Réceptionner"><i class="bi bi-box-arrow-in-down"></i></a>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-basket3 fs-1 d-block mb-3 opacity-25"></i>Aucune commande</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

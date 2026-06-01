@@ -1,0 +1,52 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'fournisseurs:liste' %}">Fournisseurs</a></li><li class="breadcrumb-item active">{{ titre }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title">{{ titre }}</h1></div>
+<form method="post">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-header fw-600">Informations fournisseur</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">{{ formulaire.nom.label_tag }}{{ formulaire.nom }}</div>
+          <div class="col-md-6">{{ formulaire.type_fournisseur.label_tag }}{{ formulaire.type_fournisseur }}</div>
+          <div class="col-md-6">{{ formulaire.contact_principal.label_tag }}{{ formulaire.contact_principal }}</div>
+          <div class="col-md-6">{{ formulaire.telephone.label_tag }}{{ formulaire.telephone }}</div>
+          <div class="col-md-6">{{ formulaire.telephone_2.label_tag }}{{ formulaire.telephone_2 }}</div>
+          <div class="col-12">{{ formulaire.email.label_tag }}{{ formulaire.email }}</div>
+          <div class="col-12">{{ formulaire.adresse.label_tag }}{{ formulaire.adresse }}</div>
+          <div class="col-md-6">{{ formulaire.ville.label_tag }}{{ formulaire.ville }}</div>
+          <div class="col-md-6">{{ formulaire.pays.label_tag }}{{ formulaire.pays }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header fw-600">Conditions commerciales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">{{ formulaire.numero_registre.label_tag }}{{ formulaire.numero_registre }}</div>
+          <div class="col-md-6">{{ formulaire.numero_nif.label_tag }}{{ formulaire.numero_nif }}</div>
+          <div class="col-md-6">{{ formulaire.delai_livraison.label_tag }}{{ formulaire.delai_livraison }}</div>
+          <div class="col-md-6">{{ formulaire.remise_habituelle.label_tag }}{{ formulaire.remise_habituelle }}</div>
+          <div class="col-12">{{ formulaire.credit_max.label_tag }}{{ formulaire.credit_max }}</div>
+          <div class="col-12">{{ formulaire.conditions_paiement.label_tag }}{{ formulaire.conditions_paiement }}</div>
+          <div class="col-12">{{ formulaire.notes.label_tag }}{{ formulaire.notes }}</div>
+          <div class="col-12"><div class="form-check">{{ formulaire.actif }} <label class="form-check-label" for="{{ formulaire.actif.id_for_label }}">Fournisseur actif</label></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-2 mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>Enregistrer</button>
+  <a href="{% url 'fournisseurs:liste' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+</div>
+</form>
+</div>
+{% endblock %}

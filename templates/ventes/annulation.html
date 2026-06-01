@@ -1,0 +1,33 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Annuler vente{% endblock %}
+{% block contenu %}
+<div class="fade-in-up row justify-content-center">
+<div class="col-12 col-md-12">
+  <div class="card border-danger">
+    <div class="card-header bg-danger text-white fw-700"><i class="bi bi-x-circle me-2"></i>Annuler la vente {{ vente.numero }}</div>
+    <div class="card-body">
+      <div class="alert alert-warning rounded-3 mb-4">
+        <strong>Attention :</strong> Cette action va annuler la vente et réintégrer les articles en stock.
+      </div>
+      <table class="table table-sm mb-4">
+        <tr><td class="text-muted">N° Vente</td><td class="fw-bold">{{ vente.numero }}</td></tr>
+        <tr><td class="text-muted">Date</td><td>{{ vente.date_vente|date:"d/m/Y H:i" }}</td></tr>
+        <tr><td class="text-muted">Client</td><td>{{ vente.client.nom_complet|default:"Comptoir" }}</td></tr>
+        <tr><td class="text-muted">Montant</td><td class="fw-bold text-vert font-mono">{{ vente.montant_total|floatformat:2 }} G</td></tr>
+      </table>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-600">Motif d'annulation <span class="text-danger">*</span></label>
+          <textarea name="motif" class="form-control" rows="3" required placeholder="Précisez le motif d'annulation..."></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger px-4 rounded-3 fw-600"><i class="bi bi-x-circle me-2"></i>Confirmer l'annulation</button>
+          <a href="{% url 'ventes:detail' vente.pk %}" class="btn btn-light px-4 rounded-3">Retour</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

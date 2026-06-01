@@ -1,0 +1,45 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Mouvements de stock{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'stock:tableau' %}">Stock</a></li><li class="breadcrumb-item active">Mouvements</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-arrow-left-right text-vert me-2"></i>Mouvements de stock</h1></div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3"><input type="text" name="q" class="form-control form-control-sm" placeholder="Médicament, référence..." value="{{ q }}"></div>
+    <div class="col-md-3"><select name="type" class="form-select form-select-sm" data-auto-submit><option value="">Tous types</option>{% for code, label in types %}<option value="{{ code }}" {% if type_filtre == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input type="date" name="date_debut" class="form-control form-control-sm" value="{{ request.GET.date_debut }}"></div>
+    <div class="col-md-2"><input type="date" name="date_fin" class="form-control form-control-sm" value="{{ request.GET.date_fin }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-3">Filtrer</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Date</th><th>Médicament</th><th>Type</th><th class="text-center">Qté Avant</th><th class="text-center">Mouvement</th><th class="text-center">Qté Après</th><th>Référence</th><th>Opérateur</th></tr></thead>
+        <tbody>
+          {% for m in mouvements %}
+          <tr>
+            <td><small class="font-mono">{{ m.date_mouvement|date:"d/m/Y H:i" }}</small></td>
+            <td><span class="fw-600">{{ m.lot.medicament.denomination|truncatechars:25 }}</span><br><small class="text-muted">Lot: {{ m.lot.numero_lot }}</small></td>
+            <td><span class="badge {% if m.est_entree %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">{{ m.get_type_mouvement_display }}</span></td>
+            <td class="text-center font-mono">{{ m.quantite_avant }}</td>
+            <td class="text-center font-mono fw-bold {% if m.est_entree %}text-success{% else %}text-danger{% endif %}">{% if m.est_entree %}+{% else %}-{% endif %}{{ m.quantite|abs }}</td>
+            <td class="text-center font-mono">{{ m.quantite_apres }}</td>
+            <td><small class="text-muted">{{ m.reference|default:"-" }}</small></td>
+            <td><small>{{ m.utilisateur.get_full_name|default:"-" }}</small></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-5">Aucun mouvement</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if mouvements.has_other_pages %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm justify-content-center mb-0">{% if mouvements.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ mouvements.previous_page_number }}">‹</a></li>{% endif %}<li class="page-item disabled"><a class="page-link">{{ mouvements.number }}/{{ mouvements.paginator.num_pages }}</a></li>{% if mouvements.has_next %}<li class="page-item"><a class="page-link" href="?page={{ mouvements.next_page_number }}">›</a></li>{% endif %}</ul></nav></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

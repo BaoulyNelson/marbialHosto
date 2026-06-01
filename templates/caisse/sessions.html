@@ -1,0 +1,48 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Historique sessions{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'caisse:tableau' %}">Caisse</a></li>
+<li class="breadcrumb-item active">Sessions</li>
+{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-clock-history text-vert me-2"></i>Historique des sessions</h1></div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Session</th><th>Caissier</th><th>Ouverture</th><th>Fermeture</th><th class="text-end">Fond ouv.</th><th class="text-end">Total ventes</th><th class="text-end">Fond ferm.</th><th class="text-end">Écart</th><th class="text-center">Statut</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td><a href="{% url 'caisse:detail_session' s.pk %}" class="fw-600 text-vert">{{ s.numero }}</a></td>
+            <td>{{ s.caissier.get_full_name|default:s.caissier.username }}</td>
+            <td>{{ s.date_ouverture|date:"d/m/Y H:i" }}</td>
+            <td>{{ s.date_fermeture|date:"d/m/Y H:i"|default:"En cours" }}</td>
+            <td class="text-end font-mono">{{ s.fond_ouverture|floatformat:2 }} G</td>
+            <td class="text-end font-mono fw-bold text-vert">{{ s.total_ventes|floatformat:2 }} G</td>
+            <td class="text-end font-mono">{{ s.fond_fermeture|floatformat:2 }} G</td>
+            <td class="text-end font-mono fw-bold {% if s.ecart > 0 %}text-warning{% elif s.ecart < 0 %}text-danger{% else %}text-success{% endif %}">
+              {% if s.statut == 'fermee' %}{% if s.ecart >= 0 %}+{% endif %}{{ s.ecart|floatformat:2 }} G{% else %}-{% endif %}
+            </td>
+            <td class="text-center"><span class="badge-statut {% if s.statut == 'ouverte' %}badge-ok{% else %}badge-info{% endif %}">{{ s.get_statut_display }}</span></td>
+            <td class="text-center"><a href="{% url 'caisse:detail_session' s.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted py-5"><i class="bi bi-cash-coin fs-1 d-block mb-3 opacity-25"></i>Aucune session</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if sessions.has_other_pages %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm justify-content-center mb-0">
+    {% if sessions.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ sessions.previous_page_number }}">‹</a></li>{% endif %}
+    <li class="page-item disabled"><a class="page-link">{{ sessions.number }}/{{ sessions.paginator.num_pages }}</a></li>
+    {% if sessions.has_next %}<li class="page-item"><a class="page-link" href="?page={{ sessions.next_page_number }}">›</a></li>{% endif %}
+  </ul></nav></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

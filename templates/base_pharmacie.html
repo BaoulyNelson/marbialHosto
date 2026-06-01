@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titre %}{% endblock %} | {% if pharmacie_config %}{{ pharmacie_config.nom }}{% else %}Pharmacie Pro{% endif %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="/static/css/pharmacie.css" rel="stylesheet">
+  {% block css_extra %}{% endblock %}
+</head>
+<body>
+
+{% if request.user.is_authenticated %}
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<div class="sidebar" id="sidebarPrincipal">
+  <div class="sidebar-header">
+    <div class="logo-wrapper">
+      {% if pharmacie_config and pharmacie_config.logo %}
+        <img src="{{ pharmacie_config.logo.url }}" alt="Logo" class="logo-img">
+      {% else %}
+        <div class="logo-icon"><i class="bi bi-capsule-pill"></i></div>
+      {% endif %}
+    </div>
+    <div class="sidebar-brand">
+      <span class="brand-name">{% if pharmacie_config %}{{ pharmacie_config.nom|truncatechars:18 }}{% else %}Pharmacie Pro{% endif %}</span>
+      <span class="brand-badge">Pro</span>
+    </div>
+    <button class="btn btn-link sidebar-toggle-btn d-md-none" onclick="toggleSidebar()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+<div class="sidebar-user">
+  <div class="user-avatar">
+    {% if request.user.avatar %}
+      <img src="{{ request.user.avatar.url }}" alt="Photo" class="avatar-img">
+    {% else %}
+      <div class="avatar-initials">
+        {{ request.user.first_name|first|default:request.user.username|first|upper }}{{ request.user.last_name|first|upper }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="user-info">
+    <span class="user-name">
+      {{ request.user.get_full_name|default:request.user.username|truncatechars:20 }}
+    </span>
+
+    <span class="user-role">
+      {% if request.user.role %}
+        {{ request.user.role.nom }}
+      {% elif request.user.is_superuser %}
+        Super Admin
+      {% else %}
+        Utilisateur
+      {% endif %}
+    </span>
+  </div>
+</div>
+
+  <nav class="sidebar-nav">
+
+    <div class="nav-section-label">Principal</div>
+
+    <a href="{% url 'tableau_bord:accueil' %}" class="nav-item {% if request.resolver_match.app_name == 'tableau_bord' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i><span>Tableau de bord</span>
+    </a>
+
+    {% if perms_pharmacie.peut_vendre %}
+    <a href="{% url 'ventes:pos' %}" class="nav-item {% if 'pos' in request.path %}active{% endif %}">
+      <i class="bi bi-cart-plus"></i><span>Point de vente</span>
+    </a>
+    {% endif %}
+
+    <div class="nav-section-label">Gestion</div>
+
+    <a href="{% url 'ventes:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'ventes' and 'pos' not in request.path %}active{% endif %}">
+      <i class="bi bi-receipt"></i><span>Ventes</span>
+    </a>
+
+    {% if perms_pharmacie.peut_gerer_achats %}
+    <a href="{% url 'achats:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'achats' %}active{% endif %}">
+      <i class="bi bi-basket3"></i><span>Achats</span>
+    </a>
+    {% endif %}
+
+    {% if perms_pharmacie.peut_gerer_stock %}
+    <a href="{% url 'stock:tableau' %}" class="nav-item {% if request.resolver_match.app_name == 'stock' %}active{% endif %}">
+      <i class="bi bi-boxes"></i>
+      <span>Stock</span>
+      {% if nb_alertes_stock and nb_alertes_stock > 0 %}
+        <span class="nav-badge">{{ nb_alertes_stock }}</span>
+      {% endif %}
+    </a>
+    {% endif %}
+
+    <a href="{% url 'medicaments:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'medicaments' %}active{% endif %}">
+      <i class="bi bi-capsule"></i><span>Médicaments</span>
+    </a>
+
+    <div class="nav-section-label">Relations</div>
+
+    {% if perms_pharmacie.peut_gerer_clients %}
+    <a href="{% url 'clients:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'clients' %}active{% endif %}">
+      <i class="bi bi-people"></i><span>Clients</span>
+    </a>
+    {% endif %}
+
+    {% if perms_pharmacie.peut_gerer_fournisseurs %}
+    <a href="{% url 'fournisseurs:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'fournisseurs' %}active{% endif %}">
+      <i class="bi bi-truck"></i><span>Fournisseurs</span>
+    </a>
+    {% endif %}
+
+    {% if perms_pharmacie.peut_voir_caisse %}
+    <div class="nav-section-label">Finance</div>
+    <a href="{% url 'caisse:tableau' %}" class="nav-item {% if request.resolver_match.app_name == 'caisse' %}active{% endif %}">
+      <i class="bi bi-cash-coin"></i><span>Caisse</span>
+    </a>
+    {% endif %}
+
+    {% if perms_pharmacie.peut_voir_rapports %}
+    <a href="{% url 'rapports:tableau' %}" class="nav-item {% if request.resolver_match.app_name == 'rapports' %}active{% endif %}">
+      <i class="bi bi-bar-chart-line"></i><span>Rapports</span>
+    </a>
+    {% endif %}
+
+    {% if perms_pharmacie.est_admin %}
+    <div class="nav-section-label">Administration</div>
+    {% if perms_pharmacie.peut_gerer_employes %}
+    <a href="{% url 'employes:liste' %}" class="nav-item {% if request.resolver_match.app_name == 'employes' %}active{% endif %}">
+      <i class="bi bi-person-badge"></i><span>Employés</span>
+    </a>
+    {% endif %}
+    {% if perms_pharmacie.peut_gerer_parametres %}
+    <a href="{% url 'parametres:configuration' %}" class="nav-item {% if request.resolver_match.app_name == 'parametres' %}active{% endif %}">
+      <i class="bi bi-gear"></i><span>Paramètres</span>
+    </a>
+    {% endif %}
+    {% if request.user.is_superuser %}
+    <a href="/admin/" class="nav-item" target="_blank">
+      <i class="bi bi-shield-lock"></i><span>Admin Django</span>
+    </a>
+    {% endif %}
+    {% endif %}
+    <a href="{% url 'hospital:dashboard' %}" class="nav-item {% if request.resolver_match.app_name == 'hospital' %}active{% endif %}">
+        <i class="bi bi-hospital"></i><span>Hôpital</span>
+    </a>
+  </nav>
+
+<div class="sidebar-footer">
+  <button type="button" class="nav-item text-danger-emphasis w-100 border-0 bg-transparent text-start"
+          data-bs-toggle="modal" data-bs-target="#modalDeconnexion">
+    <i class="bi bi-box-arrow-left"></i><span>Déconnexion</span>
+  </button>
+</div>
+</div>
+
+<!-- Overlay mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ══════════ CONTENU PRINCIPAL ══════════ -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- TOP NAVBAR -->
+  <header class="top-navbar">
+    <div class="navbar-left">
+<button class="btn btn-link navbar-toggle d-lg-none" onclick="toggleSidebar()">
+  <i class="bi bi-list fs-4"></i>
+</button>
+      <nav aria-label="breadcrumb" class="d-none d-md-flex">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'tableau_bord:accueil' %}">Accueil</a></li>
+          {% block breadcrumb %}{% endblock %}
+        </ol>
+      </nav>
+    </div>
+
+    <div class="navbar-right">
+      <div class="d-none d-lg-flex align-items-center me-3">
+        <i class="bi bi-calendar3 me-1 text-muted"></i>
+        <small class="text-muted" id="dateHeure"></small>
+      </div>
+
+      {% if nb_alertes_stock and nb_alertes_stock > 0 %}
+      <a href="{% url 'stock:alertes' %}" class="btn btn-link position-relative me-1 text-warning" title="{{ nb_alertes_stock }} alerte(s) stock">
+        <i class="bi bi-bell-fill fs-5"></i>
+        <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle" style="font-size:.6rem">{{ nb_alertes_stock }}</span>
+      </a>
+      {% endif %}
+
+<!-- User menu -->
+<div class="dropdown">
+<div class="user-pill" data-bs-toggle="dropdown" role="button">
+    {% if request.user.avatar %}
+        <img src="{{ request.user.avatar.url }}" class="user-avatar" alt="Avatar">
+    {% else %}
+        <div class="user-avatar-initials">
+            {{ request.user.first_name|first|default:request.user.username|first|upper }}
+        </div>
+    {% endif %}
+
+    <span class="user-name d-none d-sm-block">
+        {{ request.user.get_full_name|default:request.user.username|truncatechars:20 }}
+    </span>
+
+    <i class="fas fa-chevron-down" style="font-size:10px;color:var(--text-secondary);"></i>
+</div>
+
+  <ul class="dropdown-menu dropdown-menu-end" style="min-width:200px;">
+
+    <!-- En-tête nom + email -->
+    <li class="px-3 py-2" style="border-bottom:1px solid var(--border);">
+      <div style="font-size:12px;font-weight:600;color:var(--text-primary);">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);">{{ request.user.email }}</div>
+    </li>
+
+    <li style="height:6px;"></li>
+
+    <!-- Profil -->
+    <li>
+      <a class="dropdown-item" href="{% url 'accounts:profil' %}">
+        <i class="bi bi-person-fill me-2" style="width:16px;opacity:.6;"></i>Mon profil
+      </a>
+    </li>
+
+    <!-- Mot de passe -->
+    <li>
+      <a class="dropdown-item" href="{% url 'accounts:changer_mot_de_passe' %}">
+        <i class="bi bi-key-fill me-2" style="width:16px;opacity:.6;"></i>Mot de passe
+      </a>
+    </li>
+<li>
+  <a class="dropdown-item" href="{% url 'hospital:dashboard' %}">
+    <i class="bi bi-hospital me-2" style="width:16px;opacity:.6;"></i>
+    Hôpital
+  </a>
+</li>
+
+    <!-- Lien Admin Django (superuser seulement) -->
+    {% if request.user.is_superuser %}
+    <li>
+      <a class="dropdown-item" href="/admin/" target="_blank">
+        <i class="bi bi-shield-lock-fill me-2" style="width:16px;opacity:.6;"></i>Admin Django
+      </a>
+    </li>
+    {% endif %}
+
+    <li><hr class="dropdown-divider"></li>
+
+    <!-- Déconnexion -->
+    <li>
+      <button type="button" class="dropdown-item text-danger"
+              data-bs-toggle="modal" data-bs-target="#modalDeconnexion">
+        <i class="bi bi-box-arrow-left me-2" style="width:16px;"></i>Déconnexion
+      </button>
+    </li>
+
+  </ul>
+</div>
+    </div>
+  </header>
+
+  <!-- MESSAGES -->
+<!-- MESSAGES -->
+
+  <!-- ╔══════════════════════════════════════════════════════╗
+       ║  MESSAGES / TOASTS                                  ║
+       ╚══════════════════════════════════════════════════════╝ -->
+  {% if messages %}
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+    {% for message in messages %}
+    <div class="toast show align-items-center text-bg-{{ message.tags }} border-0 shadow" role="alert">
+      <div class="d-flex">
+        <div class="toast-body fw-semibold">
+          {% if message.tags == 'success' %}<i class="bi bi-check-circle me-2"></i>
+          {% elif message.tags == 'danger' %}<i class="bi bi-exclamation-circle me-2"></i>
+          {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle me-2"></i>
+          {% else %}<i class="bi bi-info-circle me-2"></i>{% endif %}
+          {{ message }}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+
+  <!-- CONTENU -->
+  <main class="page-content">
+    {% block contenu %}{% endblock %}
+  </main>
+
+</div>
+
+<!-- NAV BOTTOM MOBILE -->
+<nav class="bottom-nav d-md-none">
+  <a href="{% url 'tableau_bord:accueil' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'tableau_bord' %}active{% endif %}">
+    <i class="bi bi-speedometer2"></i><span>Tableau</span>
+  </a>
+  {% if perms_pharmacie.peut_vendre %}
+  <a href="{% url 'ventes:pos' %}" class="bottom-nav-item {% if 'pos' in request.path %}active{% endif %}">
+    <i class="bi bi-cart-plus"></i><span>Vente</span>
+  </a>
+  {% endif %}
+  {% if perms_pharmacie.peut_gerer_stock %}
+  <a href="{% url 'stock:tableau' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'stock' %}active{% endif %}">
+    <i class="bi bi-boxes"></i><span>Stock</span>
+  </a>
+  {% endif %}
+  <a href="{% url 'clients:liste' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'clients' %}active{% endif %}">
+    <i class="bi bi-people"></i><span>Clients</span>
+  </a>
+  {% if perms_pharmacie.peut_voir_rapports %}
+  <a href="{% url 'rapports:tableau' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'rapports' %}active{% endif %}">
+    <i class="bi bi-bar-chart-line"></i><span>Rapports</span>
+  </a>
+  {% endif %}
+
+    <a href="{% url 'hospital:accueil' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'rapports' %}active{% endif %}">
+    <i class="bi bi-bar-chart-line"></i><span>Hopital</span>
+  </a>
+</nav>
+
+{% else %}
+  {% block contenu_public %}{% endblock %}
+{% endif %}
+<div class="modal fade" id="modalDeconnexion" tabindex="-1" aria-labelledby="modalDeconnexionLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <div class="modal-body text-center px-5 py-4">
+        <!-- Icône -->
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+             style="width:64px;height:64px;background:#fff5f5">
+          <i class="bi bi-box-arrow-left text-danger" style="font-size:1.75rem"></i>
+        </div>
+
+        <h5 class="fw-700 mb-1" style="color:#1e293b">Confirmer la déconnexion</h5>
+        <p class="text-muted mb-4" style="font-size:0.9rem">
+          Êtes-vous sûr de vouloir vous déconnecter ?<br>
+          <span style="font-size:0.82rem">Votre session sera fermée.</span>
+        </p>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light rounded-3 flex-fill fw-600"
+                  data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Annuler
+          </button>
+          <form method="post" action="{% url 'accounts:deconnexion' %}" class="flex-fill">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger rounded-3 w-100 fw-600">
+              <i class="bi bi-box-arrow-left me-1"></i>Se déconnecter
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/pharmacie.js"></script>
+
+<script>
+function mettreAJourDateTime() {
+  const el = document.getElementById('dateHeure');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleDateString('fr-FR', {weekday:'short',day:'numeric',month:'short'}) + ' ' +
+                   now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+}
+mettreAJourDateTime();
+setInterval(mettreAJourDateTime, 30000);
+
+// Auto-fermeture messages après 5s
+setTimeout(() => {
+  document.querySelectorAll('.messages-container .alert').forEach(a => {
+    try { bootstrap.Alert.getOrCreateInstance(a).close(); } catch(e) { a.style.display='none'; }
+  });
+}, 5000);
+</script>
+{% block js_extra %}{% endblock %}
+</body>
+</html>

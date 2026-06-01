@@ -1,0 +1,68 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'medicaments:liste' %}">Médicaments</a></li><li class="breadcrumb-item active">{{ titre }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title">{{ titre }}</h1></div>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-info-circle me-2"></i>Informations générales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">{{ formulaire.code.label_tag }}{{ formulaire.code }}</div>
+          <div class="col-md-6">{{ formulaire.code_barre.label_tag }}{{ formulaire.code_barre }}</div>
+          <div class="col-12">{{ formulaire.denomination.label_tag }}{{ formulaire.denomination }}</div>
+          <div class="col-12">{{ formulaire.dci.label_tag }}{{ formulaire.dci }}</div>
+          <div class="col-md-6">{{ formulaire.categorie.label_tag }}{{ formulaire.categorie }}</div>
+          <div class="col-md-6">{{ formulaire.forme.label_tag }}{{ formulaire.forme }}</div>
+          <div class="col-md-6">{{ formulaire.dosage.label_tag }}{{ formulaire.dosage }}</div>
+          <div class="col-md-6">{{ formulaire.conditionnement.label_tag }}{{ formulaire.conditionnement }}</div>
+          <div class="col-md-6">{{ formulaire.type_prescription.label_tag }}{{ formulaire.type_prescription }}</div>
+          <div class="col-md-6">{{ formulaire.unite_stock.label_tag }}{{ formulaire.unite_stock }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-currency-dollar me-2"></i>Prix et stock</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">{{ formulaire.prix_achat.label_tag }}{{ formulaire.prix_achat }}</div>
+          <div class="col-md-4">{{ formulaire.prix_vente.label_tag }}{{ formulaire.prix_vente }}</div>
+          <div class="col-md-4">{{ formulaire.taux_tva.label_tag }}{{ formulaire.taux_tva }}</div>
+          <div class="col-md-6">{{ formulaire.seuil_alerte.label_tag }}{{ formulaire.seuil_alerte }}</div>
+          <div class="col-md-6">{{ formulaire.stock_minimum.label_tag }}{{ formulaire.stock_minimum }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-toggles me-2"></i>Options</div>
+      <div class="card-body">
+        <div class="form-check mb-2">{{ formulaire.actif }} <label class="form-check-label" for="{{ formulaire.actif.id_for_label }}">Médicament actif</label></div>
+        <div class="form-check mb-3">{{ formulaire.est_generique }} <label class="form-check-label" for="{{ formulaire.est_generique.id_for_label }}">Est un générique</label></div>
+        {{ formulaire.image.label_tag }}{{ formulaire.image }}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-journal-text me-2"></i>Informations médicales</div>
+      <div class="card-body">
+        {{ formulaire.indication.label_tag }}{{ formulaire.indication }}
+        {{ formulaire.contre_indication.label_tag }}{{ formulaire.contre_indication }}
+        {{ formulaire.posologie.label_tag }}{{ formulaire.posologie }}
+        {{ formulaire.conservation.label_tag }}{{ formulaire.conservation }}
+        {{ formulaire.notes.label_tag }}{{ formulaire.notes }}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-2 mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3"><i class="bi bi-check-circle me-2"></i>{{ bouton }}</button>
+  <a href="{% url 'medicaments:liste' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+</div>
+</form>
+</div>
+{% endblock %}

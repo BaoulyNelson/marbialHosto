@@ -1,0 +1,28 @@
+[
+  {
+    "model": "hospital.clinique",
+    "pk": 1,
+    "fields": {
+      "nom": "Clinique Sainte-Marie",
+      "adresse": "12, Rue des Fleurs, Port-au-Prince, Haïti",
+      "telephone": "+509 2222-1234",
+      "email": "contact@clinique-saintemarie.ht",
+      "description": "Clinique générale avec services de médecine interne et pédiatrie.",
+      "actif": true,
+      "date_creation": "2024-01-15T08:00:00Z"
+    }
+  },
+  {
+    "model": "hospital.clinique",
+    "pk": 2,
+    "fields": {
+      "nom": "Centre Médical Lumière",
+      "adresse": "45, Boulevard Toussaint Louverture, Pétion-Ville, Haïti",
+      "telephone": "+509 3344-5678",
+      "email": "info@centrelumiere.ht",
+      "description": "Centre spécialisé en cardiologie et neurologie.",
+      "actif": true,
+      "date_creation": "2024-03-10T09:30:00Z"
+    }
+  }
+]

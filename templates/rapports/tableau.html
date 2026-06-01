@@ -1,0 +1,15 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Rapports{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Rapports</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-bar-chart-line text-vert me-2"></i>Rapports & Analyses</h1></div>
+<div class="row g-3">
+  <div class="col-md-4"><a href="{% url 'rapports:ventes' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-receipt fs-1 text-success mb-3"></i><h5 class="fw-700">Rapport des ventes</h5><p class="text-muted small">Chiffre d'affaires, top produits, modes de paiement</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'rapports:stock' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-boxes fs-1 text-warning mb-3"></i><h5 class="fw-700">État du stock</h5><p class="text-muted small">Inventaire, expirations, valorisation</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'rapports:achats' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-basket3 fs-1 text-primary mb-3"></i><h5 class="fw-700">Rapport des achats</h5><p class="text-muted small">Commandes, fournisseurs, dépenses</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'rapports:export_ventes' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-file-earmark-excel fs-1 text-success mb-3"></i><h5 class="fw-700">Export Ventes Excel</h5><p class="text-muted small">Télécharger le détail des ventes</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'rapports:export_stock' %}" class="text-decoration-none"><div class="card p-4 text-center h-100"><i class="bi bi-file-earmark-spreadsheet fs-1 text-warning mb-3"></i><h5 class="fw-700">Export Stock Excel</h5><p class="text-muted small">Télécharger l'état complet du stock</p></div></a></div>
+</div>
+</div>
+{% endblock %}

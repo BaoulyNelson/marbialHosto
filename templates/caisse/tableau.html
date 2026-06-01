@@ -1,0 +1,50 @@
+{% extends 'base_pharmacie.html' %}
+{% load humanize %}
+{% block titre %}Caisse{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Caisse</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-cash-coin text-vert me-2"></i>Gestion de caisse</h1></div>
+{% if session_active %}
+<div class="alert alert-success rounded-3 d-flex align-items-center justify-content-between">
+  <div><i class="bi bi-circle-fill text-success me-2 pulse-dot"></i><strong>Session ouverte</strong> depuis {{ session_active.date_ouverture|date:"H:i" }} · Fond: {{ session_active.fond_ouverture|floatformat:2 }} G</div>
+  <a href="{% url 'caisse:fermer' session_active.pk %}" class="btn btn-warning btn-sm rounded-3 px-3"><i class="bi bi-lock me-1"></i>Fermer la session</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="stat-card" style="--card-color:#0f7a5a"><div class="stat-icon mb-2"><i class="bi bi-currency-dollar"></i></div><div class="stat-value">{{ session_active.total_ventes|floatformat:2 }} G</div><div class="stat-label">Total ventes session</div></div></div>
+  <div class="col-md-3"><div class="stat-card" style="--card-color:#2563eb;--card-bg:rgba(37,99,235,0.08)"><div class="stat-icon mb-2" style="background:rgba(37,99,235,0.1);color:#2563eb"><i class="bi bi-receipt"></i></div><div class="stat-value">{{ session_active.nombre_transactions }}</div><div class="stat-label">Transactions</div></div></div>
+  <div class="col-md-3"><div class="stat-card" style="--card-color:#22c55e;--card-bg:rgba(34,197,94,0.08)"><div class="stat-icon mb-2" style="background:rgba(34,197,94,0.1);color:#22c55e"><i class="bi bi-cash"></i></div><div class="stat-value">{{ session_active.total_ventes_especes|floatformat:2 }} G</div><div class="stat-label">Espèces</div></div></div>
+  <div class="col-md-3"><div class="stat-card" style="--card-color:#f59e0b;--card-bg:rgba(245,158,11,0.08)"><div class="stat-icon mb-2" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i class="bi bi-phone"></i></div><div class="stat-value">{{ session_active.total_ventes_mobile|floatformat:2 }} G</div><div class="stat-label">Mobile Money</div></div></div>
+</div>
+{% else %}
+<div class="text-center py-5 card">
+  <i class="bi bi-lock fs-1 text-muted mb-3"></i>
+  <h5 class="fw-700">Aucune session de caisse ouverte</h5>
+  <p class="text-muted">Ouvrez une session pour commencer à enregistrer les transactions.</p>
+  <div class="mt-3"><a href="{% url 'caisse:ouvrir' %}" class="btn btn-ph-primary px-5 rounded-3"><i class="bi bi-unlock me-2"></i>Ouvrir une session</a></div>
+</div>
+{% endif %}
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between"><span><i class="bi bi-clock-history me-2"></i>Sessions récentes</span><a href="{% url 'caisse:sessions' %}" class="btn btn-sm btn-ph-outline rounded-3">Tout voir</a></div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Session</th><th>Caissier</th><th>Ouverture</th><th>Fermeture</th><th class="text-end">Total</th><th class="text-center">Statut</th></tr></thead>
+      <tbody>
+        {% for s in sessions_recentes %}
+        <tr>
+          <td><a href="{% url 'caisse:detail_session' s.pk %}" class="fw-600 text-vert">{{ s.numero }}</a></td>
+          <td>{{ s.caissier.get_full_name|default:s.caissier.username }}</td>
+          <td>{{ s.date_ouverture|date:"d/m H:i" }}</td>
+          <td>{{ s.date_fermeture|date:"d/m H:i"|default:"-" }}</td>
+          <td class="text-end font-mono fw-bold">{{ s.total_ventes|floatformat:2 }} G</td>
+          <td class="text-center"><span class="badge-statut {% if s.statut == 'ouverte' %}badge-ok{% else %}badge-info{% endif %}">{{ s.get_statut_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Aucune session</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

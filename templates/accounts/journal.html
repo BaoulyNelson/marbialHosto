@@ -1,0 +1,40 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}Journal d'activités{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Journal</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title"><i class="bi bi-journal-text text-vert me-2"></i>Journal d'activités</h1></div>
+<div class="filtres-barre mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3"><select name="type" class="form-select form-select-sm" data-auto-submit><option value="">Tous types</option>{% for code, label in types_action %}<option value="{{ code }}" {% if type_filtre == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input type="date" name="date_debut" class="form-control form-control-sm" value="{{ request.GET.date_debut }}"></div>
+    <div class="col-md-2"><input type="date" name="date_fin" class="form-control form-control-sm" value="{{ request.GET.date_fin }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-ph-primary btn-sm px-4">Filtrer</button></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Action</th><th>Module</th><th>Description</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for a in activites %}
+        <tr>
+          <td class="font-mono small">{{ a.date_heure|date:"d/m/Y H:i" }}</td>
+          <td>{{ a.utilisateur.username|default:"Système" }}</td>
+          <td><span class="badge bg-light text-dark">{{ a.get_type_action_display }}</span></td>
+          <td><small class="text-muted">{{ a.module }}</small></td>
+          <td>{{ a.description|truncatechars:60 }}</td>
+          <td><small class="font-mono text-muted">{{ a.adresse_ip|default:"-" }}</small></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucune activité</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if activites.has_other_pages %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm justify-content-center mb-0">{% if activites.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ activites.previous_page_number }}">‹</a></li>{% endif %}<li class="page-item disabled"><a class="page-link">{{ activites.number }}/{{ activites.paginator.num_pages }}</a></li>{% if activites.has_next %}<li class="page-item"><a class="page-link" href="?page={{ activites.next_page_number }}">›</a></li>{% endif %}</ul></nav></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base_hospital.html' %} {% block title %}Cliniques{% endblock %}
+{% block page_title %}Cliniques{% endblock %}
+{% block nav_cliniques %}active{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>
+    <i class="bi bi-building me-2" style="color: var(--red)"></i>Liste des cliniques
+  </h2>
+  {% if user.is_admin_role or user.is_superuser %}
+  <a href="{% url 'hospital:clinique_creer' %}" class="btn-rouge">
+    <i class="bi bi-plus-lg me-1"></i>Nouvelle clinique
+  </a>
+  {% endif %}
+</div>
+
+<div class="card-marbialHosto">
+  {% if cliniques %}
+  <div style="overflow-x: auto">
+    <table class="table-marbialHosto">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Adresse</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Créée le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cliniques %}
+        <tr>
+          <td>
+            <span style="font-weight: 600; color: var(--red)">{{ c.nom }}</span>
+          </td>
+          <td>{{ c.adresse|truncatechars:50|default:"—" }}</td>
+          <td>{{ c.telephone|default:"—" }}</td>
+          <td>{{ c.email|default:"—" }}</td>
+          <td>{{ c.date_creation|date:"d/m/Y" }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'hospital:clinique_detail' c.pk %}" class="topbar-icon" title="Voir" style="width: 30px; height: 30px; font-size: 0.85rem"><i class="bi bi-eye"></i></a>
+              {% if user.is_admin_role or user.is_superuser %}
+              <a href="{% url 'hospital:clinique_modifier' c.pk %}" class="topbar-icon" title="Modifier" style="width: 30px; height: 30px; font-size: 0.85rem"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'hospital:clinique_supprimer' c.pk %}" class="topbar-icon" title="Archiver" style="width: 30px; height: 30px; font-size: 0.85rem; color: #e74c3c"><i class="bi bi-archive"></i></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-building-x" style="font-size: 3rem; color: #ddd"></i>
+    <p class="mt-2" style="color: #7f8c8d">Aucune clinique enregistrée.</p>
+    {% if user.is_admin_role or user.is_superuser %}
+    <a href="{% url 'hospital:clinique_creer' %}" class="btn-rouge mt-2">Ajouter une clinique</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

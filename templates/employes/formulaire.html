@@ -1,0 +1,50 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'employes:liste' %}">Employés</a></li><li class="breadcrumb-item active">{{ titre }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title">{{ titre }}</h1></div>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-person me-2"></i>Informations personnelles</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">{{ formulaire.first_name.label_tag }}{{ formulaire.first_name }}</div>
+          <div class="col-md-6">{{ formulaire.last_name.label_tag }}{{ formulaire.last_name }}</div>
+          <div class="col-12">{{ formulaire.email.label_tag }}{{ formulaire.email }}</div>
+          <div class="col-md-6">{{ formulaire.telephone.label_tag }}{{ formulaire.telephone }}</div>
+          <div class="col-md-6">{{ formulaire.date_naissance.label_tag }}{{ formulaire.date_naissance }}</div>
+          <div class="col-12">{{ formulaire.adresse.label_tag }}{{ formulaire.adresse }}</div>
+          {% if formulaire.password1 %}
+          <div class="col-md-6">{{ formulaire.password1.label_tag }}{{ formulaire.password1 }}</div>
+          <div class="col-md-6">{{ formulaire.password2.label_tag }}{{ formulaire.password2 }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-briefcase me-2"></i>Informations professionnelles</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">{{ formulaire.role.label_tag }}{{ formulaire.role }}</div>
+          <div class="col-12">{{ formulaire.poste.label_tag }}{{ formulaire.poste }}</div>
+          <div class="col-12">{{ formulaire.date_embauche.label_tag }}{{ formulaire.date_embauche }}</div>
+          {% if formulaire.photo %}<div class="col-12">{{ formulaire.photo.label_tag }}{{ formulaire.photo }}</div>{% endif %}
+          <div class="col-12"><div class="form-check">{{ formulaire.is_active }} <label class="form-check-label" for="{{ formulaire.is_active.id_for_label }}">Compte actif</label></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-2 mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>{{ bouton }}</button>
+  <a href="{% url 'employes:liste' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+</div>
+</form>
+</div>
+{% endblock %}

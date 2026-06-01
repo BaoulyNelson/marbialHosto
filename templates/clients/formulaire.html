@@ -1,0 +1,56 @@
+{% extends 'base_pharmacie.html' %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'clients:liste' %}">Clients</a></li><li class="breadcrumb-item active">{{ titre }}</li>{% endblock %}
+{% block contenu %}
+<div class="fade-in-up">
+<div class="page-header"><h1 class="page-title">{{ titre }}</h1></div>
+<form method="post">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-person me-2"></i>Informations personnelles</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">{{ formulaire.prenom.label_tag }}{{ formulaire.prenom }}</div>
+          <div class="col-md-6">{{ formulaire.nom.label_tag }}{{ formulaire.nom }}</div>
+          <div class="col-md-4">{{ formulaire.type_client.label_tag }}{{ formulaire.type_client }}</div>
+          <div class="col-md-4">{{ formulaire.sexe.label_tag }}{{ formulaire.sexe }}</div>
+          <div class="col-md-4">{{ formulaire.date_naissance.label_tag }}{{ formulaire.date_naissance }}</div>
+          <div class="col-md-6">{{ formulaire.telephone.label_tag }}{{ formulaire.telephone }}</div>
+          <div class="col-md-6">{{ formulaire.telephone_2.label_tag }}{{ formulaire.telephone_2 }}</div>
+          <div class="col-12">{{ formulaire.email.label_tag }}{{ formulaire.email }}</div>
+          <div class="col-12">{{ formulaire.adresse.label_tag }}{{ formulaire.adresse }}</div>
+          <div class="col-12">{{ formulaire.ville.label_tag }}{{ formulaire.ville }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header fw-600"><i class="bi bi-heart-pulse me-2"></i>Informations médicales</div>
+      <div class="card-body">
+        {{ formulaire.groupe_sanguin.label_tag }}{{ formulaire.groupe_sanguin }}
+        <div class="mt-2">{{ formulaire.medecin_traitant.label_tag }}{{ formulaire.medecin_traitant }}</div>
+        <div class="mt-2">{{ formulaire.allergies.label_tag }}{{ formulaire.allergies }}</div>
+        <div class="mt-2">{{ formulaire.antecedents.label_tag }}{{ formulaire.antecedents }}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header fw-600"><i class="bi bi-shield-check me-2"></i>Assurance</div>
+      <div class="card-body">
+        {{ formulaire.numero_assurance.label_tag }}{{ formulaire.numero_assurance }}
+        <div class="mt-2">{{ formulaire.compagnie_assurance.label_tag }}{{ formulaire.compagnie_assurance }}</div>
+        <div class="mt-2">{{ formulaire.taux_couverture.label_tag }}{{ formulaire.taux_couverture }}</div>
+        <div class="mt-2">{{ formulaire.remise_client.label_tag }}{{ formulaire.remise_client }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-2 mt-3">
+  <button type="submit" class="btn btn-ph-primary px-5 rounded-3 fw-600"><i class="bi bi-check-circle me-2"></i>{{ bouton }}</button>
+  <a href="{% url 'clients:liste' %}" class="btn btn-light rounded-3 px-4">Annuler</a>
+</div>
+</form>
+</div>
+{% endblock %}
